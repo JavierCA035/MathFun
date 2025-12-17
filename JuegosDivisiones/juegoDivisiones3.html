@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💡 MathFun - Nivel 3: Palabras (con Medallas)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;700&family=Bangers&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-start: #f7e1b5;
+            --bg-end: #b5886d;
+            --main-bg: #ffffff;
+            --header-bg: #8d481f;
+            --header-text: #ffffff;
+            --card-color: #ffe6a7;
+            --card-border: #8d481f;
+            --text-dark: #4f2c18;
+            --main-shadow: rgba(0, 0, 0, 0.25);
+            --glow-color: #ff9900;
+            --correct-color: #388e3c;
+            --incorrect-color: #d32f2f;
+            /* Colores Medallas */
+            --color-oro: #ffd700;
+            --color-plata: #c0c0c0;
+            --color-bronce: #cd7f32;
+            --color-progreso: var(--header-bg);
+        }
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(135deg, var(--bg-start), var(--bg-end));
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .game-container {
+            background: var(--main-bg);
+            border-radius: 20px;
+            padding: clamp(20px, 5vw, 30px);
+            max-width: 650px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 12px 30px var(--main-shadow);
+            border: 4px solid var(--card-border);
+            position: relative;
+            box-sizing: border-box;
+        }
+
+        .start-screen, .quiz-screen, .final-screen {
+            transition: opacity 0.5s ease-in-out, visibility 0.5s;
+            width: 100%;
+        }
+        .hidden {
+            opacity: 0;
+            visibility: hidden;
+            height: 0;
+            overflow: hidden;
+            position: absolute;
+            pointer-events: none;
+        }
+        .active-screen {
+            opacity: 1;
+            visibility: visible;
+            height: auto;
+            position: static;
+            pointer-events: auto;
+        }
+
+        h1 {
+            font-family: 'Bangers', cursive;
+            font-size: clamp(2rem, 5vw, 3rem);
+            color: var(--header-bg);
+            text-shadow: 2px 2px 0 var(--card-color);
+            -webkit-text-stroke: 1px var(--text-dark);
+            margin-bottom: 10px;
+            margin-top: 0;
+        }
+         h2 { /* Título pantalla final */
+             font-family: 'Bangers', cursive;
+             font-size: clamp(1.8rem, 4vw, 2.5rem);
+             color: var(--header-bg);
+             margin-bottom: 20px;
+         }
+
+        /* Estilos Medallas */
+        .medallas-contenedor {
+            display: flex; justify-content: center; align-items: center; gap: 8px;
+            margin-top: 15px;
+            margin-bottom: 10px;
+            font-size: 1.8rem; flex-wrap: wrap;
+        }
+        .medallas-contenedor p { font-size: 1rem; color: var(--text-dark); margin: 0 5px 0 0; font-weight: 700;}
+        .medalla { filter: grayscale(100%); transition: filter 0.4s ease; cursor: default; font-size: 1.8rem; }
+        .medalla.ganada { filter: grayscale(0%); animation: tada 1s; }
+
+        .instructions {
+            margin: 15px 0 25px;
+            font-size: 1.1em;
+            color: var(--text-dark);
+        }
+
+        #problem {
+            display: block;
+            background-color: var(--card-color);
+            color: var(--text-dark);
+            font-size: 1.4em;
+            font-weight: 500;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px auto;
+            text-align: left;
+            box-shadow: inset 0 3px 5px rgba(0,0,0,0.1);
+        }
+
+        input {
+            padding: 12px;
+            font-size: 1.2em;
+            margin: 10px 10px 20px;
+            width: 50%;
+            max-width: 200px;
+            text-align: center;
+            border: 3px solid var(--header-bg);
+            border-radius: 12px;
+            transition: all 0.3s;
+            color: var(--text-dark);
+             -moz-appearance: textfield;
+        }
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--glow-color);
+            box-shadow: 0 0 8px rgba(255, 153, 0, 0.5);
+        }
+
+        .button {
+            background: var(--header-bg);
+            color: var(--header-text);
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border-radius: 15px;
+            margin: 5px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: transform 0.2s ease, background 0.2s ease;
+            text-transform: uppercase;
+        }
+
+        .button:hover {
+            background: #5e2e17;
+            transform: translateY(-2px);
+        }
+
+        .button:active {
+            transform: translateY(0);
+        }
+
+        /* Botón Start */
+         #start-button {
+             background-color: var(--glow-color);
+             margin-top: 20px;
+             width: 80%;
+             max-width: 300px;
+             padding: 15px 25px;
+             font-size: 1.3em;
+         }
+         #start-button:hover { background-color: #e68a00; }
+
+         /* Botón Volver a Inicio */
+         #restart-button {
+             background-color: var(--glow-color);
+             margin-top: 30px;
+         }
+         #restart-button:hover { background-color: #e68a00; }
+
+
+        .feedback {
+            margin-top: 20px;
+            font-weight: 700;
+            font-size: 1.3em;
+            min-height: 30px;
+        }
+        .correct { color: var(--correct-color); animation: tada 1s; }
+        .incorrect { color: var(--incorrect-color); animation: shake 0.5s; }
+
+        /* Estilos Pantalla Final */
+        .final-screen {
+             padding: clamp(20px, 4vw, 30px) 10px;
+             margin-top: 10px;
+        }
+         .score-item-final {
+             display: flex;
+             justify-content: space-between;
+             align-items: center;
+             padding: 15px 20px;
+             margin-bottom: 12px;
+             border-radius: 12px;
+             font-size: clamp(1.1em, 3.5vw, 1.3em);
+             font-weight: 700;
+             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+             transition: transform 0.2s;
+         }
+         .score-item-final:hover {
+             transform: translateY(-2px);
+         }
+         .score-aciertos {
+             background-color: #e8f5e9;
+             color: var(--correct-color);
+             border-left: 5px solid var(--correct-color);
+         }
+         .score-errores {
+             background-color: #ffebee;
+             color: var(--incorrect-color);
+             border-left: 5px solid var(--incorrect-color);
+         }
+         .score-value-final {
+             font-size: 1.6em;
+             font-weight: 900;
+             margin-left: 10px;
+         }
+
+        #mensaje-medalla-final {
+            font-size: clamp(1.3em, 4vw, 1.6em);
+            color: var(--color-progreso);
+            margin-top: 30px;
+            margin-bottom: 25px;
+            font-weight: 700;
+             min-height: 1.5em;
+        }
+        #mensaje-medalla-final .medalla-icono {
+            font-size: 1.5em;
+            vertical-align: -0.1em;
+            margin-left: 5px;
+        }
+
+
+        #progress {
+            margin-top: 15px;
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+         .final-screen #progress { display: none; }
+
+        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes tada { 0% { transform: scale(1); } 10%, 20% { transform: scale(0.9) rotate(-3deg); } 30%, 50%, 70%, 90% { transform: scale(1.1) rotate(3deg); } 40%, 60%, 80% { transform: scale(1.1) rotate(-3deg); } 100% { transform: scale(1) rotate(0); } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-5px); } }
+
+        @media (max-width: 480px) {
+             .game-container { padding: 15px; }
+             h1 { font-size: 2rem; }
+             h2 { font-size: 1.6rem; }
+             #problem { font-size: 1.2em; padding: 15px; }
+             input { width: clamp(80px, 40vw, 150px); } /* Ajustado */
+             .medallas-contenedor { font-size: 1.5rem; }
+             .score-item-final { font-size: 1em; padding: 12px 15px;}
+             .score-value-final { font-size: 1.4em; }
+             #mensaje-medalla-final { font-size: 1.1em; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+
+        <div id="start-screen" class="start-screen active-screen">
+            <h1>💡 Nivel 3: Lógica y Problemas</h1>
+            <p class="instructions">¡Resuelve estos problemas de dos pasos!</p>
+
+            <div class="medallas-contenedor">
+                <p>Última medalla:</p>
+                <span class="medalla" id="medal-gold-start">🏆</span>
+                <span class="medalla" id="medal-silver-start">🥈</span>
+                <span class="medalla" id="medal-bronze-start">🥉</span>
+            </div>
+             <small id="cargando-medallas" style="color: #555; display: block; margin-bottom: 15px;">Cargando medalla...</small>
+
+            <button class="button" id="start-button">Comenzar Juego</button>
+        </div>
+
+        <div id="quiz-screen" class="quiz-screen hidden">
+             <h1>💡 Nivel 3: Lógica y Problemas</h1>
+            <p class="instructions" id="instructions-quiz">¡Lee con atención y calcula!</p>
+            <div id="problem">Aquí aparecerá el problema de palabras.</div>
+            <div>
+                <input type="number" id="answer-input" placeholder="Respuesta Final">
+            </div>
+            <button class="button" id="submit">Comprobar</button>
+            <div class="feedback" id="feedback"></div>
+            <p id="progress">Problema 0 de 8</p>
+        </div>
+
+        <div id="final-screen" class="final-screen hidden">
+             <h2 id="final-title">¡Juego Terminado!</h2>
+
+             <div class="score-item-final score-aciertos">
+                  <span>✅ Aciertos:</span>
+                  <span id="aciertos-count-final" class="score-value-final">0</span>
+             </div>
+             <div class="score-item-final score-errores">
+                  <span>❌ Errores:</span>
+                  <span id="errores-count-final" class="score-value-final">0</span>
+             </div>
+
+             <p id="mensaje-medalla-final"></p>
+             <button class="button" id="restart-button">Volver al Inicio</button>
+         </div>
+
+    </div>
+
+    <script>
+        // LÓGICA DE MEDALLAS
+        const LOCAL_STORAGE_KEY_MEDALS = 'medallasLogicaProblemas';
+        const NIVEL_JUEGO_ID = 'logica_nivel1';
+        let medallasGuardadas = {};
+
+        const TOTAL_PROBLEMS = 8;
+        let currentProblem = 0;
+        let correctAnswers = 0;
+        let currentErrors = 0; // Contador de errores
+        let problems = [];
+
+        // Referencias DOM
+        const startScreen = document.getElementById("start-screen");
+        const quizScreen = document.getElementById("quiz-screen");
+        const finalScreen = document.getElementById("final-screen");
+        const problemDisplay = document.getElementById("problem");
+        const answerInput = document.getElementById("answer-input");
+        const submitButton = document.getElementById("submit");
+        const startButton = document.getElementById("start-button");
+        const restartButton = document.getElementById("restart-button");
+        const feedbackEl = document.getElementById("feedback");
+        const progressEl = document.getElementById("progress");
+        const finalTitleEl = document.getElementById("final-title");
+        const aciertosFinalEl = document.getElementById("aciertos-count-final");
+        const erroresFinalEl = document.getElementById("errores-count-final");
+        const mensajeMedallaFinalEl = document.getElementById("mensaje-medalla-final");
+        const cargandoEl = document.getElementById("cargando-medallas");
+
+        function generateProblem(type) {
+            let p = {};
+            const Divisor1 = Math.floor(Math.random() * 5) + 2; // 2-6
+            const CocienteBase = Math.floor(Math.random() * 10) + 5; // 5-15
+            const Dividendo = Divisor1 * CocienteBase;
+            const NumeroAdicional = Math.floor(Math.random() * 15) + 5; // 5-20
+            const NumA = Math.floor(Math.random() * 10) + 5; // 5-15
+            const NumB = Math.floor(Math.random() * 8) + 3; // 3-10
+            const Divisor2 = Math.floor(Math.random() * 6) + 3; // 3-8
+
+            switch (type) {
+                case 0: // División y Suma
+                    p.step1Result = CocienteBase;
+                    p.finalResult = p.step1Result + NumeroAdicional;
+                    p.text = `Había ${Dividendo} caramelos. Se repartieron por igual entre ${Divisor1} niños. Luego, a cada niño le regalaron ${NumeroAdicional} caramelos más. ¿Cuántos caramelos tiene cada niño ahora?`;
+                    break;
+                case 1: // División y Resta
+                    if (CocienteBase <= NumeroAdicional) return generateProblem(type);
+                    p.step1Result = CocienteBase;
+                    p.finalResult = p.step1Result - NumeroAdicional;
+                    p.text = `Un grupo de ${Divisor1} amigos recogió ${Dividendo} fresas para repartir por igual. Si cada uno se comió ${NumeroAdicional} fresas de las que le tocaron, ¿cuántas fresas le quedaron a cada amigo?`;
+                    break;
+                case 2: // Suma y División
+                    const SumaBase = (NumA * 10) + (NumB * 10);
+                    let SumaFinal = SumaBase;
+                    while (SumaFinal % Divisor2 !== 0) SumaFinal++;
+                    p.step1Result = SumaFinal;
+                    p.finalResult = SumaFinal / Divisor2;
+                    p.text = `Ana tenía ${SumaFinal - (NumB * 10)} libros y su hermano tenía ${NumB * 10} libros. Decidieron guardar todos los libros en ${Divisor2} estanterías, poniendo el mismo número en cada una. ¿Cuántos libros hay por estantería?`;
+                    break;
+                case 3: // Multiplicación y División
+                    const ProductoBase = NumA * NumB;
+                    let ProductoFinal = ProductoBase;
+                    while (ProductoFinal % Divisor2 !== 0) ProductoFinal++;
+                    p.step1Result = ProductoFinal;
+                    p.finalResult = ProductoFinal / Divisor2;
+                    p.text = `Una tienda recibió ${NumA} cajas con ${NumB} lápices cada una. Si luego los agruparon en paquetes de ${Divisor2} lápices, ¿cuántos paquetes formaron?`; // Texto ligeramente cambiado
+                    break;
+                default:
+                    return generateProblem(0);
+            }
+            return p;
+        }
+
+        function generarProblemas() {
+            problems = [];
+            for (let i = 0; i < TOTAL_PROBLEMS; i++) {
+                const problemType = Math.floor(Math.random() * 4);
+                problems.push(generateProblem(problemType));
+            }
+        }
+
+        function mostrarProblema() {
+             // Comprobar si ya se completaron los problemas ANTES de mostrar
+            if (currentProblem >= TOTAL_PROBLEMS) {
+                terminarJuego();
+                return;
+            }
+
+            answerInput.disabled = false;
+            submitButton.disabled = false;
+
+            const p = problems[currentProblem];
+            problemDisplay.textContent = p.text;
+
+            progressEl.textContent = `Problema ${currentProblem + 1} de ${TOTAL_PROBLEMS}`;
+            feedbackEl.textContent = "";
+            feedbackEl.className = "feedback";
+            answerInput.value = "";
+            answerInput.focus();
+        }
+
+        function comprobar() {
+            submitButton.disabled = true;
+            answerInput.disabled = true;
+
+            const p = problems[currentProblem];
+            const finalCorrecto = p.finalResult;
+            const userAnswer = parseInt(answerInput.value, 10);
+
+            if (isNaN(userAnswer)) {
+                feedbackEl.textContent = "⚠️ Ingresa un número válido.";
+                feedbackEl.className = "feedback incorrect";
+                answerInput.disabled = false;
+                submitButton.disabled = false;
+                return;
+            }
+
+            if (userAnswer === finalCorrecto) {
+                feedbackEl.textContent = "✅ ¡Correcto!";
+                feedbackEl.className = "feedback correct";
+                correctAnswers++;
+            } else {
+                feedbackEl.innerHTML =
+                    `❌ Incorrecto. La respuesta era: <strong>${finalCorrecto}</strong>.`;
+                feedbackEl.className = "feedback incorrect";
+                currentErrors++; // Incrementar errores
+            }
+
+            currentProblem++;
+            setTimeout(mostrarProblema, 3000); // Llama a mostrarProblema o terminarJuego
+        }
+
+         function showScreen(screenId) {
+             startScreen.classList.remove('active-screen');
+             startScreen.classList.add('hidden');
+             quizScreen.classList.remove('active-screen');
+             quizScreen.classList.add('hidden');
+             finalScreen.classList.remove('active-screen');
+             finalScreen.classList.add('hidden');
+
+             const screenToShow = document.getElementById(screenId);
+             screenToShow.classList.remove('hidden');
+             screenToShow.classList.add('active-screen');
+         }
+
+        function terminarJuego() {
+             showScreen('final-screen');
+
+             aciertosFinalEl.textContent = correctAnswers;
+             erroresFinalEl.textContent = currentErrors;
+
+             const medallaGanadaEstaRonda = obtenerYActualizarMedalla(correctAnswers, TOTAL_PROBLEMS, NIVEL_JUEGO_ID);
+             let iconoMedallaHTML = "";
+             let textoMedalla = "";
+
+             if (medallaGanadaEstaRonda) {
+                 iconoMedallaHTML = `<span class="medalla-icono">${medallaGanadaEstaRonda === 'oro' ? '🏆' : medallaGanadaEstaRonda === 'plata' ? '🥈' : '🥉'}</span>`;
+                 textoMedalla = `¡Ganaste la Medalla de ${medallaGanadaEstaRonda.charAt(0).toUpperCase() + medallaGanadaEstaRonda.slice(1)}! ${iconoMedallaHTML}`;
+
+                 if(medallaGanadaEstaRonda === 'oro') finalTitleEl.textContent = "¡Maestro de la Lógica!";
+                 else if(medallaGanadaEstaRonda === 'plata') finalTitleEl.textContent = "¡Gran Razonamiento!";
+                 else finalTitleEl.textContent = "¡Buen Intento!";
+             } else {
+                 finalTitleEl.textContent = "¡Juego Terminado!";
+                 textoMedalla = `¡Sigue practicando!<br>Logra ${Math.ceil(TOTAL_PROBLEMS * 0.6)} aciertos para Bronce 🥉.`;
+             }
+             mensajeMedallaFinalEl.innerHTML = textoMedalla;
+         }
+
+        // FUNCIONES DE MEDALLAS
+        function obtenerYActualizarMedalla(aciertos, total, nivelId) {
+            const porcentaje = total > 0 ? (aciertos / total) * 100 : 0;
+            let tipoMedalla = null;
+
+            if (porcentaje === 100) tipoMedalla = "oro";
+            else if (porcentaje >= 80) tipoMedalla = "plata";
+            else if (porcentaje >= 60) tipoMedalla = "bronce";
+
+            const medallasActuales = obtenerMedallasDeJuego(LOCAL_STORAGE_KEY_MEDALS);
+
+            if (tipoMedalla) medallasActuales[nivelId] = tipoMedalla;
+            else delete medallasActuales[nivelId];
+
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY_MEDALS, JSON.stringify(medallasActuales));
+                medallasGuardadas = medallasActuales;
+            } catch (error) { console.error("Error al guardar medallas:", error); }
+            return tipoMedalla;
+        }
+
+        function obtenerMedallasDeJuego(storageKey) {
+             try { return JSON.parse(localStorage.getItem(storageKey) || '{}'); }
+             catch (e) { console.error("Error parsing medals:", e); return {}; }
+        }
+
+        function cargarTodasLasMedallas() {
+            medallasGuardadas = obtenerMedallasDeJuego(LOCAL_STORAGE_KEY_MEDALS);
+            const medallaOroEl = document.getElementById("medal-gold-start");
+            const medallaPlataEl = document.getElementById("medal-silver-start");
+            const medallaBronceEl = document.getElementById("medal-bronze-start");
+            const ordenMedallas = { "bronce": 1, "plata": 2, "oro": 3 };
+            let medallaGuardadaNum = 0;
+
+            const medalla = medallasGuardadas[NIVEL_JUEGO_ID];
+             if (medalla) medallaGuardadaNum = ordenMedallas[medalla] || 0;
+
+             if (medallaOroEl && medallaPlataEl && medallaBronceEl) {
+                 medallaOroEl.classList.toggle("ganada", medallaGuardadaNum === 3);
+                 medallaPlataEl.classList.toggle("ganada", medallaGuardadaNum === 2);
+                 medallaBronceEl.classList.toggle("ganada", medallaGuardadaNum === 1);
+             }
+
+             if(cargandoEl) cargandoEl.style.display = 'none';
+        }
+
+         function iniciarJuego() {
+             currentProblem = 0;
+             correctAnswers = 0;
+             currentErrors = 0;
+             generarProblemas();
+             mostrarProblema();
+             showScreen('quiz-screen');
+         }
+
+        // Manejo de Eventos
+        startButton.addEventListener("click", iniciarJuego);
+        restartButton.addEventListener("click", () => {
+             showScreen('start-screen');
+             cargarTodasLasMedallas();
+        });
+
+        answerInput.addEventListener("keypress", (event) => {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                if (!submitButton.disabled) comprobar();
+            }
+        });
+
+        submitButton.addEventListener("click", comprobar);
+
+        window.onload = function() {
+           showScreen('start-screen');
+           cargarTodasLasMedallas();
+        }
+    </script>
+</body>
+</html>

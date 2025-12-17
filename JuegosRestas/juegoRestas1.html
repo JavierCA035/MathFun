@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>➖ Tablas de Restar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;700&family=Bangers&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-principal: #00796b;
+            --color-secundario: #4db6ac;
+            --color-fondo: #e0f7fa;
+            --color-texto: #4e342e;
+            --color-exito: #2e7d32;
+            --color-error: #c62828;
+            --color-progreso: #6a1b9a;
+            --color-boton-jugar: #009688;
+            /* medallas */
+            --color-oro: #ffd700;
+            --color-plata: #c0c0c0;
+            --color-bronce: #cd7f32;
+        }
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(135deg, var(--color-fondo), #b2ebf2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+            box-sizing: border-box;
+        }
+
+        .contenedor {
+            background: #fff;
+            padding: 30px;
+            border-radius: 30px;
+            border: 5px solid var(--color-principal);
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            text-align: center;
+            animation: fadeIn 0.8s ease-in-out;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        h1 {
+            color: var(--color-principal);
+            margin-bottom: 20px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px #b2dfdb;
+            animation: scaleIn 0.8s ease-out;
+            font-family: 'Bangers', cursive;
+            margin-top: 0;
+        }
+
+        .menu {
+            transition: opacity 0.5s;
+        }
+
+        .menu-titulo {
+            font-size: 1.4em;
+            color: #555;
+            margin-bottom: 20px;
+        }
+
+        .menu-botones {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .menu-botones button {
+            background: linear-gradient(135deg, var(--color-secundario), #80cbc4);
+            color: white;
+            border: none;
+            padding: 14px 18px;
+            border-radius: 20px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: bold;
+            box-shadow: 0 4px #00897b;
+            flex-grow: 1;
+            min-width: 140px;
+            box-sizing: border-box;
+            border: 3px solid transparent;
+        }
+
+        .menu-botones button:hover { transform: translateY(-2px); box-shadow: 0 6px #00897b; }
+        .menu-botones button:active { transform: translateY(2px); box-shadow: 0 2px #00897b; }
+
+        /* Estilos Medallas en Botones */
+        .menu-botones button.btn-bronce {
+            border: 3px solid var(--color-bronce) !important;
+            background: linear-gradient(135deg, #a0522d, #cd7f32) !important;
+            box-shadow: 0 4px #8b4513 !important;
+            color: white !important;
+        }
+        .menu-botones button.btn-plata {
+            border: 3px solid var(--color-plata) !important;
+            background: linear-gradient(135deg, #e6e6e6, #c0c0c0) !important;
+            color: var(--color-principal) !important;
+            box-shadow: 0 4px #a9a9a9 !important;
+        }
+        .menu-botones button.btn-oro {
+            border: 3px solid var(--color-oro) !important;
+            background: linear-gradient(135deg, #ffeb3b, #ffd700) !important;
+            color: #8d6e63 !important;
+            box-shadow: 0 4px #ccad00 !important;
+        }
+        .menu-botones button.btn-bronce:hover { box-shadow: 0 6px #8b4513 !important; }
+        .menu-botones button.btn-plata:hover { box-shadow: 0 6px #a9a9a9 !important; }
+        .menu-botones button.btn-oro:hover { box-shadow: 0 6px #ccad00 !important; }
+
+
+        .medallas-contenedor {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin-top: 20px;
+            font-size: 1.8rem;
+            flex-wrap: wrap;
+        }
+        .medallas-contenedor p {
+            font-size: 1.1rem;
+            color: var(--color-texto);
+            margin: 0 5px 0 0;
+            font-weight: bold;
+        }
+        .medalla {
+            filter: grayscale(100%);
+            transition: filter 0.5s;
+            cursor: default;
+        }
+        .medalla.ganada { filter: grayscale(0%); animation: tada 1s; }
+
+        .juego { display:none; }
+
+        .problema {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .grupo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 120px;
+            min-height: 100px;
+            justify-content: flex-end;
+        }
+
+        .iconos {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            font-size: 2.2rem;
+            gap: 8px;
+            min-height: 70px;
+            animation: zoomIn 0.8s ease-out;
+            line-height: 1;
+            width: 100%;
+        }
+
+        /* Icono difuminado */
+        .iconos span.tached {
+            opacity: 0.4;
+        }
+
+
+        .numero {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: var(--color-texto);
+            margin-top: 5px;
+        }
+
+        .simbolo {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--color-texto);
+            margin: 0 8px;
+            align-self: flex-end;
+            padding-bottom: 5px;
+        }
+
+        .input-respuesta {
+            font-size: 1.6rem;
+            padding: 8px;
+            width: 100px;
+            text-align: center;
+            border: 4px solid var(--color-principal);
+            border-radius: 12px;
+            color: var(--color-principal);
+            transition: border-color 0.3s;
+            display: block;
+            margin: 10px auto;
+            box-sizing: border-box;
+        }
+
+        .input-respuesta:focus { border-color: var(--color-secundario); outline: none; }
+
+        .boton-jugar {
+            margin-top: 15px;
+            padding: 14px 28px;
+            border-radius: 20px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 4px #00695c;
+            background: linear-gradient(135deg, var(--color-boton-jugar), #4db6ac);
+            border: none;
+            min-width: 160px;
+        }
+        .boton-jugar:hover { transform: translateY(-2px); box-shadow: 0 6px #00695c; }
+        .boton-jugar:active { transform: translateY(1px); box-shadow: 0 2px #00695c; }
+
+        #retroalimentacion {
+            margin-top: 15px;
+            font-size: 1.5rem;
+            min-height: 35px;
+            font-weight: bold;
+            padding: 8px;
+            border-radius: 12px;
+            transition: background-color 0.5s, opacity 0.5s, visibility 0.5s;
+            opacity: 0; /* Asegurar que esté oculto inicialmente */
+            visibility: hidden; /* Ocultar completamente */
+        }
+        #retroalimentacion.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+
+        .correcta { color: var(--color-exito); background: #c8e6c9; animation: tada 1s; }
+        .incorrecta { color: var(--color-error); background: #ffcdd2; animation: sacudir 0.5s; }
+
+        #puntaje { margin-top: 10px; font-size: 1.4rem; font-weight: bold; color: var(--color-progreso); }
+
+        /* Estilos Pantalla Final */
+        #juego-completo {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            background-color: var(--color-fondo);
+            border-radius: 20px;
+            border: 3px dashed var(--color-principal);
+        }
+        #final-title {
+            font-size: 2rem;
+            color: var(--color-principal);
+            font-weight: 800;
+            margin-bottom: 10px;
+            font-family: 'Bangers', cursive;
+            letter-spacing: 1px;
+        }
+        #puntaje-final {
+            font-size: 1.8rem;
+            color: var(--color-texto);
+            margin: 10px 0 15px 0;
+            font-weight: bold;
+        }
+        /* Énfasis en aciertos y errores */
+        #puntaje-final .aciertos { color: var(--color-exito); font-weight: 900;}
+        #puntaje-final .errores { color: var(--color-error); font-weight: 900;}
+
+        #mensaje-medalla {
+            font-size: 1.5rem;
+            color: var(--color-progreso);
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        #mensaje-medalla .medalla-icono {
+            font-size: 1.5em;
+            vertical-align: -0.1em;
+            margin-left: 5px;
+        }
+        /* --- Fin Estilos Pantalla Final --- */
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes scaleIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes zoomIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes tada { 0% { transform: scale(1); } 10%, 20% { transform: scale(0.9) rotate(-3deg); } 30%, 50%, 70%, 90% { transform: scale(1.1) rotate(3deg); } 40%, 60%, 80% { transform: scale(1.1) rotate(-3deg); } 100% { transform: scale(1) rotate(0); } }
+        @keyframes sacudir { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-5px); } }
+
+        /* Media Queries */
+
+        @media (max-width: 768px) {
+            .contenedor { padding: 25px; border-radius: 25px; }
+            h1 { font-size: 2.2rem; }
+            .menu-botones button { font-size: 1.1rem; padding: 12px 16px; min-width: 130px; }
+            .grupo { min-width: 100px; min-height: 90px; }
+            .iconos { font-size: 2rem; gap: 6px; min-height: 60px; }
+            .numero, .simbolo { font-size: 2rem; }
+            .input-respuesta { width: 90px; font-size: 1.4rem; }
+            .boton-jugar { font-size: 1.1rem; padding: 12px 22px; }
+            #retroalimentacion { font-size: 1.3rem; }
+            #puntaje { font-size: 1.2rem; }
+            #final-title { font-size: 1.8rem; }
+            #puntaje-final { font-size: 1.6rem; }
+            #mensaje-medalla { font-size: 1.3rem; }
+        }
+
+        /* Móviles Pequeños */
+        @media (max-width: 480px) {
+            body { padding: 10px; }
+            .contenedor { padding: 15px; border-radius: 20px; border-width: 4px;}
+            h1 { font-size: 1.8rem; margin-bottom: 15px;}
+            .menu-titulo { font-size: 1.1em; margin-bottom: 15px;}
+            .menu-botones { gap: 8px; }
+            .menu-botones button {
+                font-size: 0.9rem; padding: 10px 12px; min-width: calc(50% - 10px); border-radius: 15px;
+            }
+            .problema { gap: 10px; margin-bottom: 15px; }
+            .grupo { min-width: 70px; min-height: 70px; }
+            .iconos { font-size: 1.5rem; gap: 4px; min-height: 50px; }
+            .numero, .simbolo { font-size: 1.6rem; margin: 0 3px;}
+            .input-respuesta { width: 70px; font-size: 1.1rem; padding: 6px; border-radius: 10px; }
+            .boton-jugar { font-size: 1rem; padding: 10px 18px; border-radius: 15px; }
+            #retroalimentacion { font-size: 1.1rem; min-height: 30px;}
+            #puntaje { font-size: 1.1rem; }
+            .medallas-contenedor { font-size: 1.3rem; gap: 5px; margin-top: 15px;}
+            .medallas-contenedor p { font-size: 0.9rem; }
+            #juego-completo { padding: 15px; }
+            #final-title { font-size: 1.5rem; }
+            #puntaje-final { font-size: 1.3rem; margin: 5px 0 10px 0;}
+            #mensaje-medalla { font-size: 1.1rem; margin-bottom: 15px;}
+        }
+    </style>
+</head>
+<body>
+    <div class="contenedor">
+        <h1>➖ Tablas de Restar</h1>
+
+        <div id="menu" class="menu">
+            <p class="menu-titulo">Elige qué tabla quieres practicar:</p>
+            <div id="botones-tablas" class="menu-botones">
+            </div>
+
+            <div class="medallas-contenedor">
+                <p>Mi mejor logro:</p> <span class="medalla" id="medalla-oro-general" title="Medalla de Oro">🏆</span>
+                <span class="medalla" id="medalla-plata-general" title="Medalla de Plata">🥈</span>
+                <span class="medalla" id="medalla-bronce-general" title="Medalla de Bronce">🥉</span>
+            </div>
+            <small id="cargando-medallas" style="color: #6a1b9a; display: block; margin-top: 10px;">Cargando medallas...</small>
+        </div>
+
+        <div id="juego" class="juego">
+            <div class="problema">
+                <div class="grupo">
+                    <div class="iconos" id="iconos1"></div> <div class="numero" id="num1"></div>
+                </div>
+                <span class="simbolo">−</span>
+                <div class="grupo">
+                    <div class="iconos" id="iconos2"></div> <div class="numero" id="num2"></div>
+                </div>
+            </div>
+
+            <p id="pregunta-operacion"></p>
+            <input type="number" id="respuesta" class="input-respuesta" placeholder="?" inputmode="numeric"/>
+            <button class="boton-jugar" id="boton-comprobar">✔️ Comprobar</button>
+
+            <p id="retroalimentacion"></p>
+            <p id="puntaje"></p>
+
+            <div id="juego-completo">
+                <h2 id="final-title">¡Terminaste! 🎉</h2>
+                <p id="puntaje-final">Aciertos: <span class="aciertos">0</span>, Errores: <span class="errores">0</span></p>
+                <p id="mensaje-medalla"></p>
+                <button class="boton-jugar" onclick="irAlMenu()">📊 Volver al menú de tablas</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const formas = ["🔴","🔵","🟢","🟡","🟣","⭐","🍎","🍌","⚽","💰"];
+        const LOCAL_STORAGE_KEY = 'medallasJuegoRestar';
+        let medallasGuardadas = {}; // Caché para medallas
+
+        let problemas = [];
+        let indiceActual = 0;
+        let tablaActual = 0;
+        let aciertos = 0;
+        let errores = 0;
+        const totalProblemasPorTabla = 10;
+        let isChecking = false;
+
+        const contenedorBotones = document.getElementById("botones-tablas");
+        const respuestaInput = document.getElementById("respuesta");
+        const btnComprobar = document.getElementById("boton-comprobar");
+        const cargandoEl = document.getElementById("cargando-medallas");
+        const puntajeFinalEl = document.getElementById("puntaje-final");
+        const mensajeMedallaEl = document.getElementById("mensaje-medalla");
+        const juegoCompletoEl = document.getElementById("juego-completo");
+        const juegoEl = document.getElementById("juego");
+        const menuEl = document.getElementById("menu");
+        const retroalimentacionEl = document.getElementById("retroalimentacion");
+        const finalTitleEl = document.getElementById("final-title");
+
+
+        // Generar Botones de Tabla
+        for (let tabla = 1; tabla <= 10; tabla++) {
+            const btn = document.createElement("button");
+            btn.textContent = `Restas con −${tabla}`;
+            btn.onclick = () => iniciarJuego(tabla);
+            btn.setAttribute('data-tabla', tabla);
+            contenedorBotones.appendChild(btn);
+        }
+
+        // Funciones Auxiliares 
+        function formaAleatoria() { return formas[Math.floor(Math.random() * formas.length)]; }
+
+        function crearIconos(icono, cantidadTotal, cantidadTachar = 0) {
+            let html = "";
+            for (let i = 0; i < cantidadTotal; i++) {
+                const claseTachada = (i < cantidadTachar) ? 'class="tached"' : '';
+                html += `<span ${claseTachada}>${icono}</span>`;
+            }
+            return html;
+        }
+
+        function barajarArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // Lógica del Juego
+        function iniciarJuego(tabla) {
+            tablaActual = tabla;
+            problemas = [];
+            aciertos = 0;
+            errores = 0;
+            indiceActual = 0;
+            isChecking = false;
+
+            for (let i = 0; i < totalProblemasPorTabla; i++) {
+                const num1 = tabla + i;
+                const num2 = tabla;
+                problemas.push({ num1: num1, num2: num2 });
+            }
+            barajarArray(problemas);
+
+            menuEl.style.display = "none";
+            juegoCompletoEl.style.display = "none";
+            juegoEl.style.display = "block";
+            document.getElementById("puntaje").style.display = 'block';
+            retroalimentacionEl.style.display = 'block';
+            retroalimentacionEl.textContent = "";
+            retroalimentacionEl.className = "";
+            retroalimentacionEl.classList.remove("visible");
+
+            nuevoProblema();
+        }
+
+        function nuevoProblema() {
+            if (isChecking) return;
+            if (indiceActual >= problemas.length) { finalizarJuego(); return; }
+
+            const { num1, num2 } = problemas[indiceActual];
+            const icono = formaAleatoria();
+
+            // Grupo 1: Muestra num1 iconos (Minuendo) - NINGUNO TACHADO
+            document.getElementById("iconos1").innerHTML = crearIconos(icono, num1, 0);
+            document.getElementById("num1").textContent = num1;
+
+            // Grupo 2: Muestra num2 iconos (Sustraendo) - TODOS TACHADOS
+            document.getElementById("iconos2").innerHTML = crearIconos(icono, num2, num2);
+            document.getElementById("num2").textContent = num2;
+
+
+            document.getElementById("pregunta-operacion").textContent = `¿Cuánto es ${num1} − ${num2}?`;
+
+            respuestaInput.value = "";
+            retroalimentacionEl.textContent = "";
+            retroalimentacionEl.className = "";
+            retroalimentacionEl.classList.remove("visible");
+            document.getElementById("puntaje").textContent = `⭐ Problema ${indiceActual + 1} de ${totalProblemasPorTabla}`;
+
+            btnComprobar.disabled = false;
+            btnComprobar.style.display = 'inline-block';
+            respuestaInput.focus();
+        }
+
+        function comprobarRespuesta() {
+            if (isChecking) return;
+            isChecking = true;
+            btnComprobar.disabled = true;
+
+            const respuestaUsuario = parseInt(respuestaInput.value);
+            const { num1, num2 } = problemas[indiceActual];
+            const correcto = num1 - num2;
+            retroalimentacionEl.className = "";
+
+            if (respuestaInput.value.trim() === "" || isNaN(respuestaUsuario)){
+                retroalimentacionEl.textContent = "¡Escribe un número!";
+                retroalimentacionEl.classList.add("incorrecta", "visible");
+                isChecking = false;
+                btnComprobar.disabled = false;
+                respuestaInput.focus();
+                return;
+            }
+
+            if (respuestaUsuario === correcto) {
+                retroalimentacionEl.textContent = "✅ ¡Correcto!";
+                retroalimentacionEl.classList.add("correcta", "visible");
+                aciertos++;
+            } else {
+                retroalimentacionEl.textContent = `❌ ¡Incorrecto! La respuesta era ${correcto}.`;
+                retroalimentacionEl.classList.add("incorrecta", "visible");
+                errores++;
+            }
+
+            indiceActual++;
+            document.getElementById("puntaje").textContent = `⭐ Problema ${Math.min(indiceActual, totalProblemasPorTabla)} de ${totalProblemasPorTabla}`;
+
+
+            setTimeout(() => {
+                isChecking = false;
+                if (indiceActual < totalProblemasPorTabla) {
+                    nuevoProblema();
+                } else {
+                    finalizarJuego();
+                }
+            }, 1500);
+        }
+
+        function finalizarJuego() {
+            isChecking = true;
+            puntajeFinalEl.innerHTML = `Resultado: <span class="aciertos">${aciertos} Aciertos</span>, <span class="errores">${errores} Errores</span>`;
+
+            // LLAMAMOS A obtenerYActualizarMedalla
+            const medallaGanadaEstaRonda = obtenerYActualizarMedalla(aciertos, totalProblemasPorTabla, tablaActual);
+            let iconoMedallaHTML = "";
+
+            if (medallaGanadaEstaRonda) {
+                iconoMedallaHTML = `<span class="medalla-icono">${medallaGanadaEstaRonda === 'oro' ? '🏆' : medallaGanadaEstaRonda === 'plata' ? '🥈' : '🥉'}</span>`;
+                mensajeMedallaEl.innerHTML = `¡Tu medalla ahora es de ${medallaGanadaEstaRonda.charAt(0).toUpperCase() + medallaGanadaEstaRonda.slice(1)}! ${iconoMedallaHTML}`;
+                if(medallaGanadaEstaRonda === 'oro') finalTitleEl.textContent = "¡Perfecto! ✨";
+                else if(medallaGanadaEstaRonda === 'plata') finalTitleEl.textContent = "¡Muy Bien! 👍";
+                else finalTitleEl.textContent = "¡Bien Hecho! 😊";
+            } else {
+                finalTitleEl.textContent = "¡Terminaste! 🎉"; // Restaurado título por defecto
+                mensajeMedallaEl.innerHTML = `¡Ánimo! Necesitas ${Math.ceil(totalProblemasPorTabla * 0.6)} aciertos para bronce 🥉.`;
+            }
+
+
+            juegoCompletoEl.style.display = "block";
+            btnComprobar.style.display = 'none';
+            document.getElementById("puntaje").style.display = 'none';
+            retroalimentacionEl.style.display = 'none';
+
+            cargarTodasLasMedallas(); // Actualizar botones y mejor logro
+        }
+
+        // INICIO: FUNCIONES DE MEDALLAS
+        // Función para SIEMPRE guardar el resultado actual
+        function obtenerYActualizarMedalla(aciertos, total, tabla) {
+            const porcentaje = (aciertos / total) * 100;
+            let tipoMedalla = null; // Medalla ganada en ESTA ronda
+            const nivelId = tabla.toString(); // Clave es el número de tabla
+
+            // Determinar la medalla de esta ronda
+            if (porcentaje === 100) tipoMedalla = "oro";
+            else if (porcentaje >= 80) tipoMedalla = "plata";
+            else if (porcentaje >= 60) tipoMedalla = "bronce";
+
+            const medallasActuales = obtenerMedallasDeJuego(LOCAL_STORAGE_KEY);
+
+            // Actualizar o eliminar la medalla para este nivel
+            if (tipoMedalla) {
+                medallasActuales[nivelId] = tipoMedalla; // Sobrescribe o añade
+            } else {
+                delete medallasActuales[nivelId]; // Elimina si no se ganó medalla
+            }
+
+            // Guardar el objeto actualizado en localStorage
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(medallasActuales));
+                medallasGuardadas = medallasActuales; // Actualizar caché global
+            } catch (error) {
+                console.error("Error al guardar medallas:", error);
+            }
+
+            return tipoMedalla; // Devuelve la medalla ganada ESTA RONDA (o null)
+        }
+
+
+        function obtenerMedallasDeJuego(storageKey) {
+            try { return JSON.parse(localStorage.getItem(storageKey) || '{}'); }
+            catch (e) { console.error("Error parsing medals:", e); return {}; }
+        }
+
+
+        // Función para cargar y mostrar todas las medallas
+        function cargarTodasLasMedallas() {
+            medallasGuardadas = obtenerMedallasDeJuego(LOCAL_STORAGE_KEY);
+            const medallaOroEl = document.getElementById("medalla-oro-general");
+            const medallaPlataEl = document.getElementById("medalla-plata-general");
+            const medallaBronceEl = document.getElementById("medalla-bronce-general");
+
+            // 1. Contadores para el mejor logro
+            let contadorOro = 0;
+            let contadorPlata = 0;
+            let contadorBronce = 0;
+
+            // 2. Actualizar botones y contar medallas
+            document.querySelectorAll('#botones-tablas button').forEach(btn => {
+                const tabla = btn.getAttribute('data-tabla');
+                const nivel = medallasGuardadas[tabla];
+
+                btn.classList.remove('btn-oro', 'btn-plata', 'btn-bronce');
+                btn.textContent = `Restas con −${tabla}`;
+
+                if (nivel) {
+                    btn.classList.add(`btn-${nivel}`);
+                    let icono = nivel === 'oro' ? ' 🏆' : nivel === 'plata' ? ' 🥈' : ' 🥉';
+                    btn.textContent += icono;
+
+                    // Contar para el mejor logro
+                    if (nivel === "oro") contadorOro++;
+                    else if (nivel === "plata") contadorPlata++;
+                    else if (nivel === "bronce") contadorBronce++;
+                }
+            });
+
+            // 3. Determinar el "Mejor Logro" basado en el conteo
+            let mejorLogroEsOro = false;
+            let mejorLogroEsPlata = false;
+            let mejorLogroEsBronce = false;
+            const maxMedallas = Math.max(contadorOro, contadorPlata, contadorBronce);
+
+            if (maxMedallas > 0) {
+                if (contadorOro === maxMedallas) mejorLogroEsOro = true;
+                else if (contadorPlata === maxMedallas) mejorLogroEsPlata = true;
+                else if (contadorBronce === maxMedallas) mejorLogroEsBronce = true;
+            }
+
+            // 4. Actualizar la UI del "Mejor Logro"
+            medallaOroEl.classList.toggle("ganada", mejorLogroEsOro);
+            medallaPlataEl.classList.toggle("ganada", mejorLogroEsPlata);
+            medallaBronceEl.classList.toggle("ganada", mejorLogroEsBronce);
+
+            if(cargandoEl) cargandoEl.style.display = 'none';
+        }
+        // FIN: FUNCIONES DE MEDALLAS
+
+        function irAlMenu() {
+            juegoEl.style.display = "none";
+            juegoCompletoEl.style.display = "none";
+            menuEl.style.display = "block";
+            document.getElementById("puntaje").style.display = 'block';
+            retroalimentacionEl.style.display = 'block';
+            retroalimentacionEl.classList.remove("visible");
+            isChecking = false;
+            cargarTodasLasMedallas();
+        }
+
+
+        // Event Listener para Enter
+        respuestaInput.addEventListener("keyup", function(event) {
+            if (event.key === "Enter" && !btnComprobar.disabled) {
+                event.preventDefault();
+                comprobarRespuesta();
+            }
+        });
+
+        // Carga Inicial
+        btnComprobar.addEventListener('click', comprobarRespuesta);
+        // Llamamos a cargar
+        cargarTodasLasMedallas();
+
+    </script>
+</body>
+</html>

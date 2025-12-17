@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>➗ División y Residuo (con Medallas)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;700&family=Bangers&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-start: #f7e1b5;
+            --bg-end: #b5886d;
+            --main-bg: #ffffff;
+            --header-bg: #8d481f;
+            --header-text: #ffffff;
+            --card-color: #ffe6a7;
+            --card-border: #8d481f;
+            --text-dark: #4f2c18;
+            --glow-color: #ff9900;
+            --correct-color: #388e3c;
+            --incorrect-color: #d32f2f;
+            --main-shadow: rgba(0, 0, 0, 0.25);
+            /* Colores de Medalla */
+            --color-oro: #ffd700;
+            --color-plata: #c0c0c0;
+            --color-bronce: #cd7f32;
+            --color-progreso: var(--header-bg);
+        }
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(135deg, var(--bg-start), var(--bg-end));
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .game-container {
+            background: var(--main-bg);
+            border-radius: 20px;
+            padding: clamp(20px, 5vw, 30px);
+            max-width: 550px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 12px 30px var(--main-shadow);
+            border: 4px solid var(--card-border);
+            position: relative;
+            box-sizing: border-box;
+        }
+
+         .start-screen, .quiz-screen, .final-screen {
+             transition: opacity 0.5s ease-in-out, visibility 0.5s;
+             width: 100%;
+         }
+         .hidden {
+             opacity: 0;
+             visibility: hidden;
+             height: 0;
+             overflow: hidden;
+             position: absolute;
+             pointer-events: none;
+         }
+         .active-screen {
+             opacity: 1;
+             visibility: visible;
+             height: auto;
+             position: static;
+             pointer-events: auto;
+         }
+
+
+        h1 {
+            font-family: 'Bangers', cursive;
+            font-size: clamp(2.5rem, 5vw, 3.5rem);
+            color: var(--header-bg);
+            text-shadow: 2px 2px 0 var(--card-color);
+            -webkit-text-stroke: 1px var(--text-dark);
+            margin-bottom: 10px;
+            margin-top: 0;
+        }
+         h2 {
+             font-family: 'Bangers', cursive;
+             font-size: clamp(2rem, 4vw, 2.8rem);
+             color: var(--header-bg);
+             margin-bottom: 20px;
+         }
+
+         .medallas-contenedor {
+             display: flex; justify-content: center; align-items: center; gap: 8px;
+             margin-top: 15px;
+             margin-bottom: 10px;
+             font-size: 1.8rem; flex-wrap: wrap;
+         }
+         .medallas-contenedor p { font-size: 1rem; color: var(--text-dark); margin: 0 5px 0 0; font-weight: 700;}
+         .medalla { filter: grayscale(100%); transition: filter 0.4s ease; cursor: default; font-size: 1.8rem; }
+         .medalla.ganada { filter: grayscale(0%); animation: tada 1s; }
+
+        .math-definition {
+            margin: 10px 0 20px;
+            text-align: left;
+            border: 2px dashed var(--card-border);
+            border-radius: 10px;
+            padding: 10px;
+            background-color: var(--card-color);
+            color: var(--text-dark);
+            font-size: 0.95em;
+        }
+
+        .math-definition summary {
+            font-weight: 700;
+            color: var(--header-bg);
+            cursor: pointer;
+            list-style: none;
+            padding: 5px 0;
+            position: relative;
+            padding-left: 20px;
+        }
+         .math-definition summary::before {
+            content: '▶';
+            position: absolute;
+            left: 0;
+            top: 5px;
+            transition: transform 0.2s;
+            font-size: 0.8em;
+         }
+         .math-definition[open] summary::before {
+             transform: rotate(90deg);
+         }
+
+
+        .math-definition summary::-webkit-details-marker { display: none; }
+
+        .math-definition p {
+            margin-top: 10px;
+            border-top: 1px solid rgba(79, 44, 24, 0.3);
+            padding-top: 10px;
+        }
+
+        .instructions {
+            margin: 15px 0 25px;
+            font-size: 1.1em;
+            color: var(--text-dark);
+        }
+
+        #problem {
+            display: block;
+            background-color: var(--card-color);
+            color: var(--header-bg);
+            font-size: clamp(2.5em, 8vw, 3.5em);
+            font-weight: 700;
+            padding: 15px 10px;
+            border-radius: 15px;
+            margin: 20px auto;
+            max-width: 80%;
+            box-shadow: inset 0 3px 5px rgba(0,0,0,0.1);
+        }
+
+        input {
+            padding: 12px;
+            font-size: 1.1em;
+            margin: 10px 10px 20px;
+            width: clamp(100px, 35vw, 150px);
+            text-align: center;
+            border: 3px solid var(--header-bg);
+            border-radius: 12px;
+            transition: all 0.3s;
+            color: var(--text-dark);
+             -moz-appearance: textfield;
+        }
+         input::-webkit-outer-spin-button,
+         input::-webkit-inner-spin-button {
+             -webkit-appearance: none;
+             margin: 0;
+         }
+
+
+        input:focus {
+            outline: none;
+            border-color: var(--glow-color);
+            box-shadow: 0 0 8px rgba(255, 153, 0, 0.5);
+        }
+
+        .button {
+            background: var(--header-bg);
+            color: var(--header-text);
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 15px;
+            margin-top: 10px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: transform 0.2s ease, background 0.2s ease;
+            text-transform: uppercase;
+        }
+
+        .button:hover {
+            background: #5e2e17;
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(0,0,0,0.4);
+        }
+
+        .button:active {
+            transform: translateY(0);
+            box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+        }
+
+         #start-button {
+             background-color: var(--glow-color);
+             margin-top: 20px;
+             width: 80%;
+             max-width: 300px;
+         }
+         #start-button:hover { background-color: #e68a00; }
+
+         #restart-button {
+             background-color: var(--glow-color);
+             margin-top: 30px;
+         }
+         #restart-button:hover { background-color: #e68a00; }
+
+        .feedback {
+            margin-top: 20px;
+            font-weight: 700;
+            font-size: 1.3em;
+            min-height: 30px;
+        }
+        .correct { color: var(--correct-color); animation: tada 1s; }
+        .incorrect { color: var(--incorrect-color); animation: shake 0.5s; }
+
+        .final-screen {
+             padding: clamp(20px, 4vw, 30px) 10px;
+             margin-top: 10px;
+        }
+         .score-item-final {
+             display: flex;
+             justify-content: space-between;
+             align-items: center;
+             padding: 15px 20px;
+             margin-bottom: 12px;
+             border-radius: 12px;
+             font-size: clamp(1.1em, 3.5vw, 1.3em);
+             font-weight: 700;
+             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+             transition: transform 0.2s;
+         }
+         .score-item-final:hover {
+             transform: translateY(-2px);
+         }
+         .score-aciertos {
+             background-color: #e8f5e9;
+             color: var(--correct-color);
+             border-left: 5px solid var(--correct-color);
+         }
+         .score-errores {
+             background-color: #ffebee;
+             color: var(--incorrect-color);
+             border-left: 5px solid var(--incorrect-color);
+         }
+         .score-value-final {
+             font-size: 1.6em;
+             font-weight: 900;
+             margin-left: 10px;
+         }
+
+        #mensaje-medalla-final {
+            font-size: clamp(1.3em, 4vw, 1.6em);
+            color: var(--color-progreso);
+            margin-top: 30px;
+            margin-bottom: 25px;
+            font-weight: 700;
+             min-height: 1.5em;
+        }
+        #mensaje-medalla-final .medalla-icono {
+            font-size: 1.5em;
+            vertical-align: -0.1em;
+            margin-left: 5px;
+        }
+
+        #progress {
+             font-weight: bold;
+             color: #666;
+             margin-top: 15px;
+        }
+         .final-screen #progress { display: none; }
+
+
+        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes tada { 0% { transform: scale(1); } 10%, 20% { transform: scale(0.9) rotate(-3deg); } 30%, 50%, 70%, 90% { transform: scale(1.1) rotate(3deg); } 40%, 60%, 80% { transform: scale(1.1) rotate(-3deg); } 100% { transform: scale(1) rotate(0); } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-5px); } }
+
+        @media (max-width: 480px) {
+             .game-container { padding: 15px; }
+             h1 { font-size: 2rem; }
+             h2 { font-size: 1.6rem; }
+             input { width: clamp(80px, 30vw, 110px); }
+             .medallas-contenedor { font-size: 1.5rem; }
+             .score-item-final { font-size: 1em; padding: 12px 15px;}
+             .score-value-final { font-size: 1.4em; }
+             #mensaje-medalla-final { font-size: 1.1em; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+
+        <div id="start-screen" class="start-screen active-screen">
+            <h1>➗ Nivel 2: División y Residuo</h1>
+
+            <div class="medallas-contenedor">
+                <p>Última medalla:</p>
+                <span class="medalla" id="medal-gold-start">🏆</span>
+                <span class="medalla" id="medal-silver-start">🥈</span>
+                <span class="medalla" id="medal-bronze-start">🥉</span>
+            </div>
+             <small id="cargando-medallas" style="color: #555; display: block; margin-bottom: 15px;">Cargando medalla...</small>
+
+            <details class="math-definition">
+                <summary>¿Qué son el Cociente y el Residuo?</summary>
+                <p>
+                    El <strong>COCIENTE</strong> es el resultado principal de la división (cuántas veces cabe el divisor).<br><br>
+                    El <strong>RESIDUO</strong> es lo que sobra (debe ser menor que el divisor).
+                </p>
+            </details>
+
+            <button class="button" id="start-button">Comenzar Juego</button>
+        </div>
+
+        <div id="quiz-screen" class="quiz-screen hidden">
+             <h1>➗ Nivel 2: División y Residuo</h1>
+            <p class="instructions" id="instructions">Escribe el cociente y el residuo (sobrante) si lo hay.</p>
+            <p><strong id="problem">-- ÷ --</strong></p>
+            <div>
+                <input type="number" id="answer-cociente" placeholder="Cociente">
+                <input type="number" id="answer-residuo" placeholder="Residuo">
+            </div>
+            <button class="button" id="submit">Comprobar</button>
+            <div class="feedback" id="feedback"></div>
+            <p id="progress">Problema 0 de 10</p>
+        </div>
+
+        <div id="final-screen" class="final-screen hidden">
+             <h2 id="final-title">¡Juego Terminado!</h2>
+
+             <div class="score-item-final score-aciertos">
+                  <span>✅ Aciertos:</span>
+                  <span id="aciertos-count-final" class="score-value-final">0</span>
+             </div>
+             <div class="score-item-final score-errores">
+                  <span>❌ Errores:</span>
+                  <span id="errores-count-final" class="score-value-final">0</span>
+             </div>
+
+             <p id="mensaje-medalla-final"></p>
+             <button class="button" id="restart-button">Volver al Inicio</button>
+         </div>
+
+    </div>
+
+    <script>
+        const LOCAL_STORAGE_KEY_MEDALS = 'medallasDivisionResiduo';
+        const NIVEL_JUEGO_ID = 'division_residuo_nivel1';
+        let medallasGuardadas = {};
+
+        const TOTAL_PROBLEMS = 10;
+        let currentProblem = 0;
+        let correctAnswers = 0;
+        let currentErrors = 0;
+        let problems = [];
+
+        const startScreen = document.getElementById("start-screen");
+        const quizScreen = document.getElementById("quiz-screen");
+        const finalScreen = document.getElementById("final-screen");
+        const cocienteInput = document.getElementById("answer-cociente");
+        const residuoInput = document.getElementById("answer-residuo");
+        const submitButton = document.getElementById("submit");
+        const startButton = document.getElementById("start-button");
+        const restartButton = document.getElementById("restart-button");
+        const problemEl = document.getElementById("problem");
+        const instructionsEl = document.getElementById("instructions");
+        const feedbackEl = document.getElementById("feedback");
+        const progressEl = document.getElementById("progress");
+        const finalTitleEl = document.getElementById("final-title");
+        const aciertosFinalEl = document.getElementById("aciertos-count-final");
+        const erroresFinalEl = document.getElementById("errores-count-final");
+        const mensajeMedallaFinalEl = document.getElementById("mensaje-medalla-final");
+        const cargandoEl = document.getElementById("cargando-medallas");
+
+
+         function showScreen(screenId) {
+             startScreen.classList.remove('active-screen');
+             startScreen.classList.add('hidden');
+             quizScreen.classList.remove('active-screen');
+             quizScreen.classList.add('hidden');
+             finalScreen.classList.remove('active-screen');
+             finalScreen.classList.add('hidden');
+
+             const screenToShow = document.getElementById(screenId);
+             screenToShow.classList.remove('hidden');
+             screenToShow.classList.add('active-screen');
+         }
+
+        function generarProblemas() {
+            problems = [];
+            for (let i = 0; i < TOTAL_PROBLEMS; i++) {
+                let dividendo = Math.floor(Math.random() * 85) + 15;
+                let divisor = Math.floor(Math.random() * 9) + 2;
+                problems.push({ dividendo, divisor });
+            }
+        }
+
+        function mostrarProblema() {
+            if (currentProblem >= TOTAL_PROBLEMS) {
+                terminarJuego();
+                return;
+            }
+
+            cocienteInput.disabled = false;
+            residuoInput.disabled = false;
+            submitButton.disabled = false;
+
+            const p = problems[currentProblem];
+            problemEl.textContent = `${p.dividendo} ÷ ${p.divisor}`;
+
+             if (instructionsEl) {
+                 instructionsEl.innerHTML = `<strong>Divisor: ${p.divisor}</strong>. Ingresa el cociente y el residuo.`;
+             }
+
+            progressEl.textContent = `Problema ${currentProblem + 1} de ${TOTAL_PROBLEMS}`;
+            feedbackEl.textContent = "";
+            feedbackEl.className = "feedback";
+            cocienteInput.value = "";
+            residuoInput.value = "";
+            cocienteInput.focus();
+        }
+
+        function comprobar() {
+            cocienteInput.disabled = true;
+            residuoInput.disabled = true;
+            submitButton.disabled = true;
+
+            const p = problems[currentProblem];
+            const cocienteCorrecto = Math.floor(p.dividendo / p.divisor);
+            const residuoCorrecto = p.dividendo % p.divisor;
+
+            const userCociente = parseInt(cocienteInput.value, 10);
+            const userResiduo = parseInt(residuoInput.value, 10);
+
+            const isCocienteValid = !isNaN(userCociente) && isFinite(userCociente);
+             const isResiduoValid = (residuoInput.value.trim() === '' && residuoCorrecto === 0) || (!isNaN(userResiduo) && isFinite(userResiduo));
+             const finalUserResiduo = residuoInput.value.trim() === '' ? 0 : userResiduo;
+
+            if (!isCocienteValid || !isResiduoValid) {
+                 feedbackEl.textContent = "⚠️ Ingresa valores numéricos válidos.";
+                 feedbackEl.className = "feedback incorrect";
+                 cocienteInput.disabled = false;
+                 residuoInput.disabled = false;
+                 submitButton.disabled = false;
+                 return;
+             }
+
+             if (finalUserResiduo >= p.divisor) {
+                 feedbackEl.textContent = `⚠️ ¡El residuo (${finalUserResiduo}) debe ser menor que el divisor (${p.divisor})!`;
+                 feedbackEl.className = "feedback incorrect";
+                 cocienteInput.disabled = false;
+                 residuoInput.disabled = false;
+                 submitButton.disabled = false;
+                 residuoInput.focus();
+                 return;
+             }
+
+
+            if (userCociente === cocienteCorrecto && finalUserResiduo === residuoCorrecto) {
+                feedbackEl.textContent = "✅ ¡Correcto!";
+                feedbackEl.className = "feedback correct";
+                correctAnswers++;
+            } else {
+                feedbackEl.innerHTML =
+                    `❌ Incorrecto. Correcto: Cociente ${cocienteCorrecto}, Residuo ${residuoCorrecto}`;
+                feedbackEl.className = "feedback incorrect";
+                currentErrors++;
+            }
+
+            currentProblem++;
+            setTimeout(mostrarProblema, 2000);
+        }
+
+        function terminarJuego() {
+             showScreen('final-screen');
+
+             aciertosFinalEl.textContent = correctAnswers;
+             erroresFinalEl.textContent = currentErrors;
+
+             const medallaGanadaEstaRonda = obtenerYActualizarMedalla(correctAnswers, TOTAL_PROBLEMS, NIVEL_JUEGO_ID);
+             let iconoMedallaHTML = "";
+             let textoMedalla = "";
+
+             if (medallaGanadaEstaRonda) {
+                 iconoMedallaHTML = `<span class="medalla-icono">${medallaGanadaEstaRonda === 'oro' ? '🏆' : medallaGanadaEstaRonda === 'plata' ? '🥈' : '🥉'}</span>`;
+                 textoMedalla = `¡Ganaste la Medalla de ${medallaGanadaEstaRonda.charAt(0).toUpperCase() + medallaGanadaEstaRonda.slice(1)}! ${iconoMedallaHTML}`;
+
+                 if(medallaGanadaEstaRonda === 'oro') finalTitleEl.textContent = "¡Resultado Perfecto!";
+                 else if(medallaGanadaEstaRonda === 'plata') finalTitleEl.textContent = "¡Excelente Resultado!";
+                 else finalTitleEl.textContent = "¡Buen Trabajo!";
+             } else {
+                 finalTitleEl.textContent = "¡Juego Terminado!";
+                 textoMedalla = `¡Sigue practicando!<br>Logra ${Math.ceil(TOTAL_PROBLEMS * 0.6)} aciertos para Bronce 🥉.`;
+             }
+             mensajeMedallaFinalEl.innerHTML = textoMedalla;
+         }
+
+        function obtenerYActualizarMedalla(aciertos, total, nivelId) {
+            const porcentaje = total > 0 ? (aciertos / total) * 100 : 0;
+            let tipoMedalla = null;
+
+            if (porcentaje === 100) tipoMedalla = "oro";
+            else if (porcentaje >= 80) tipoMedalla = "plata";
+            else if (porcentaje >= 60) tipoMedalla = "bronce";
+
+            const medallasActuales = obtenerMedallasDeJuego(LOCAL_STORAGE_KEY_MEDALS);
+
+            if (tipoMedalla) {
+                medallasActuales[nivelId] = tipoMedalla;
+            } else {
+                delete medallasActuales[nivelId];
+            }
+
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY_MEDALS, JSON.stringify(medallasActuales));
+                medallasGuardadas = medallasActuales;
+            } catch (error) {
+                console.error("Error al guardar medallas:", error);
+            }
+            return tipoMedalla;
+        }
+
+        function obtenerMedallasDeJuego(storageKey) {
+             try { return JSON.parse(localStorage.getItem(storageKey) || '{}'); }
+             catch (e) { console.error("Error parsing medals:", e); return {}; }
+        }
+
+        function cargarTodasLasMedallas() {
+            medallasGuardadas = obtenerMedallasDeJuego(LOCAL_STORAGE_KEY_MEDALS);
+            const medallaOroEl = document.getElementById("medal-gold-start");
+            const medallaPlataEl = document.getElementById("medal-silver-start");
+            const medallaBronceEl = document.getElementById("medal-bronze-start");
+            const ordenMedallas = { "bronce": 1, "plata": 2, "oro": 3 };
+            let medallaGuardadaNum = 0;
+
+            const medalla = medallasGuardadas[NIVEL_JUEGO_ID];
+             if (medalla) {
+                 medallaGuardadaNum = ordenMedallas[medalla] || 0;
+             }
+
+             if (medallaOroEl && medallaPlataEl && medallaBronceEl) {
+                 medallaOroEl.classList.toggle("ganada", medallaGuardadaNum === 3);
+                 medallaPlataEl.classList.toggle("ganada", medallaGuardadaNum === 2);
+                 medallaBronceEl.classList.toggle("ganada", medallaGuardadaNum === 1);
+             }
+
+             if(cargandoEl) cargandoEl.style.display = 'none';
+        }
+
+         function iniciarJuego() {
+             currentProblem = 0;
+             correctAnswers = 0;
+             currentErrors = 0;
+             generarProblemas();
+             mostrarProblema();
+             showScreen('quiz-screen');
+         }
+
+        startButton.addEventListener("click", iniciarJuego);
+        restartButton.addEventListener("click", () => {
+             showScreen('start-screen');
+             cargarTodasLasMedallas();
+        });
+
+        cocienteInput.addEventListener("keypress", (event) => {
+            if (event.key === "Enter") {
+                residuoInput.focus();
+                event.preventDefault();
+            }
+        });
+
+        residuoInput.addEventListener("keypress", (event) => {
+            if (event.key === "Enter") {
+                if (!submitButton.disabled) {
+                    comprobar();
+                }
+                event.preventDefault();
+            }
+        });
+
+        submitButton.addEventListener("click", comprobar);
+
+        window.onload = function() {
+           showScreen('start-screen');
+           cargarTodasLasMedallas();
+        }
+    </script>
+</body>
+</html>

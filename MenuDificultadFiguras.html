@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Elige tu Nivel!</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;700&family=Bangers&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-start: #83e8a7;
+            --bg-end: #61b3ff;
+            --main-bg: #ffffff;
+            --header-bg: #ff7f50;
+            --header-text: #fff;
+            --card-color: #a7f7be;
+            --card-border: #61b3ff;
+            --main-shadow: rgba(0, 0, 0, 0.15);
+            --glow-color: #ffeb3b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--bg-start), var(--bg-end));
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 40px 20px; 
+            position: relative;
+        }
+        
+        /* Contenedor de partículas flotantes */
+        .magic-particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            background: var(--card-color); 
+            opacity: 0.7;
+            border-radius: 50%;
+            animation: floatParticle 15s infinite ease-in-out;
+            box-shadow: 0 0 8px var(--glow-color);
+        }
+
+        .p1 { width: 15px; height: 15px; top: 10%; left: 15%; animation-delay: 1s; }
+        .p2 { width: 10px; height: 10px; top: 40%; right: 10%; animation-delay: 3s; }
+        .p3 { width: 20px; height: 20px; bottom: 20%; left: 30%; animation-delay: 5s; }
+        .p4 { width: 12px; height: 12px; top: 60%; left: 50%; animation-delay: 7s; }
+        .p5 { width: 18px; height: 18px; bottom: 10%; right: 40%; animation-delay: 9s; }
+
+        /* Contenedor principal con más amplitud */
+        .container {
+            background: var(--main-bg);
+            padding: 70px;
+            border-radius: 25px;
+            box-shadow: 0 8px 25px var(--main-shadow);
+            max-width: 1200px;
+            width: 100%;
+            position: relative;
+            z-index: 2; 
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        /* Encabezado */
+        header {
+            width: 100%;
+            max-width: 700px;
+            height: 90px;
+            background-color: var(--header-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: clamp(2.5rem, 5vw, 3.8rem);
+            color: var(--header-text);
+            font-weight: bold;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px var(--main-shadow);
+            text-align: center;
+            margin: 0 auto 50px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+        }
+        
+        .titulo {
+            font-family: 'Bangers', cursive;
+            font-size: clamp(3.5rem, 7vw, 5rem);
+            color: var(--header-text);
+            text-shadow: 3px 3px 0 var(--main-shadow);
+            -webkit-text-stroke: 1.5px #fff;
+            animation: bounceIn 1s forwards cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* Contenedor de los grados */
+        .contenedor {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 35px;
+            width: 100%;
+        }
+
+        /* Estilos de cada grado */
+        .grado-icono {
+            background: var(--card-color);
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 6px 15px var(--main-shadow);
+            position: relative;
+            overflow: hidden;
+            border: 3px solid var(--card-border);
+        }
+
+        .grado-icono:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px var(--main-shadow);
+        }
+
+        .grado-icono img {
+            width: 100%;
+            border-radius: 15px;
+            transition: transform 0.2s ease;
+        }
+
+        .grado-icono:hover img {
+            transform: scale(1.08);
+        }
+        
+        /* Botón de retroceso */
+        .back-button {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: var(--card-border);
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            padding: 10px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            text-decoration: none;
+            box-shadow: 0 5px 10px var(--main-shadow);
+            transition: transform 0.3s ease;
+            z-index: 100;
+        }
+
+        .back-button:hover {
+            transform: scale(1.1);
+        }
+
+        /* Animaciones */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes bounceIn {
+            0% { transform: translateY(-50px) scale(0.5); opacity: 0; }
+            80% { transform: translateY(10px) scale(1.1); opacity: 1; }
+            100% { transform: translateY(0) scale(1); }
+        }
+        @keyframes floatParticle {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            50% { transform: translateY(-30px) translateX(20px); }
+        }
+
+        /* Adaptabilidad a móviles */
+        @media (max-width: 768px) {
+            .container {
+                padding: 25px;
+            }
+            header {
+                font-size: clamp(2rem, 6vw, 3rem);
+                height: 70px;
+                margin-bottom: 30px;
+            }
+            .contenedor {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            .grado-icono {
+                padding: 15px;
+            }
+            .back-button {
+                top: 10px;
+                left: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<a href="inicioMenu.html" class="back-button">← Volver</a>
+
+<div class="magic-particles">
+    <div class="particle p1"></div>
+    <div class="particle p2"></div>
+    <div class="particle p3"></div>
+    <div class="particle p4"></div>
+    <div class="particle p5"></div>
+</div>
+
+<div class="container">
+    <header>
+        <h1 class="titulo">DIFICULTAD</h1>
+    </header>
+
+    <div class="contenedor">
+        <div class="grado-icono" onclick="location.href='JuegosFigurasGeometricas/juegoFiguras1.html';">
+            <img src="Imagenes/Imagen12.png" alt="1er y 2do grado">
+        </div>
+        <div class="grado-icono" onclick="location.href='JuegosFigurasGeometricas/juegoFiguras2.html';">
+            <img src="Imagenes/Imagen23.png" alt="3er y 4to grado">
+        </div>
+        <div class="grado-icono" onclick="location.href='JuegosFigurasGeometricas/juegoFiguras3.html';">
+            <img src="Imagenes/Imagen56.png" alt="5to y 6to grado">
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

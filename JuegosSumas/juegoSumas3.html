@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>➕ Juego de Sumas Sencillas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;700&family=Bangers&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --color-principal: #00796b;
+            --color-secundario: #4db6ac;
+            --color-fondo: #e0f7fa;
+            --color-texto: #4e342e;
+            --color-exito: #2e7d32;
+            --color-error: #c62828;
+            --color-progreso: #6a1b9a;
+            --color-boton-jugar: #009688;
+            /* medallas */
+            --color-oro: #ffd700;
+            --color-plata: #c0c0c0;
+            --color-bronce: #cd7f32;
+        }
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(135deg, var(--color-fondo), #b2ebf2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .contenedor {
+            background: #fff;
+            padding: 30px;
+            border-radius: 40px;
+            border: 6px solid var(--color-principal);
+            max-width: 550px;
+            width: 100%;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+            text-align: center;
+            animation: fadeIn 1s ease-in-out;
+            transition: transform 0.3s ease-out;
+            box-sizing: border-box;
+        }
+
+        .contenedor:hover {
+            transform: translateY(-5px);
+        }
+
+        h1 {
+            color: var(--color-principal);
+            margin-bottom: 25px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px #b2dfdb;
+            font-family: 'Bangers', cursive;
+        }
+
+        /* INICIO: ESTILOS DE MEDALLAS */
+        .medallas-contenedor {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            font-size: 2rem;
+            flex-wrap: wrap;
+        }
+         .medallas-contenedor p {
+             font-size: 1.3rem;
+             font-weight: bold;
+             color: var(--color-texto);
+             margin: 0;
+        }
+        .medalla {
+            filter: grayscale(100%);
+            transition: filter 0.5s;
+            cursor: default;
+        }
+        .medalla.ganada { filter: grayscale(0%); animation: tada 1s; }
+        /* FIN: ESTILOS DE MEDALLAS */
+
+        #progreso {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: var(--color-progreso);
+            margin-bottom: 15px;
+        }
+
+        /* Área de visualización del problema */
+        #problemDisplay {
+            background-color: #4e342e;
+            color: #ffeb3b;
+            padding: 25px 20px;
+            border-radius: 15px;
+            border: 3px solid var(--color-secundario);
+            font-size: 1.4rem;
+            min-height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.4;
+            margin-bottom: 30px;
+            text-shadow: 1px 1px 0px rgba(0,0,0,0.5);
+        }
+
+        /* Contador de aciertos */
+        .score-box {
+            background-color: var(--color-fondo);
+            border: 3px dashed var(--color-principal);
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+        #scoreDisplay {
+            font-size: 3rem;
+            color: var(--color-exito);
+            font-weight: 900;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        /* Estilo de input */
+        #userAnswer {
+            font-size: 2.5rem;
+            padding: 10px;
+            width: 100%;
+            height: 70px;
+            text-align: center;
+            border: 4px solid var(--color-secundario);
+            border-radius: 15px;
+            color: var(--color-texto);
+            font-weight: 700;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            box-sizing: border-box;
+        }
+        #userAnswer:focus {
+            border-color: var(--color-principal);
+            box-shadow: 0 0 10px rgba(0, 121, 107, 0.4);
+            outline: none;
+        }
+
+        /* Botón Comprobar */
+        #checkButton {
+            margin-top: 25px;
+            padding: 16px 32px;
+            border-radius: 25px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 6px #00695c;
+            background: linear-gradient(135deg, var(--color-boton-jugar), #4db6ac);
+            border: none;
+            width: 100%;
+        }
+        #checkButton:hover { transform: translateY(-3px); box-shadow: 0 8px #00695c; }
+        #checkButton:active { transform: translateY(0); box-shadow: 0 4px #00695c; }
+
+        /* Retroalimentación */
+        #feedbackMessage {
+            margin-top: 20px;
+            font-size: 1.8rem;
+            min-height: 40px;
+            font-weight: bold;
+            padding: 10px;
+            border-radius: 15px;
+            transition: opacity 0.5s, background-color 0.5s, transform 0.5s;
+        }
+
+        .correcta { color: var(--color-exito); background: #c8e6c9; animation: tada 1s; }
+        .incorrecta { color: var(--color-error); background: #ffcdd2; animation: sacudir 0.5s; }
+        /* ESTILOS INTERFAZ FINAL */
+
+        #juego-completo {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            background-color: var(--color-fondo);
+            border-radius: 20px;
+            border: 3px dashed var(--color-principal);
+        }
+         #final-title {
+             font-size: 2.2rem;
+             color: var(--color-principal);
+             font-weight: 800;
+             margin-bottom: 15px;
+             font-family: 'Bangers', cursive;
+             letter-spacing: 1px;
+        }
+        #puntaje-final {
+            font-size: 1.6rem;
+            color: var(--color-texto);
+            margin: 20px 0;
+            font-weight: bold;
+        }
+         .aciertos { color: var(--color-exito); font-weight: 900;}
+         .errores { color: var(--color-error); font-weight: 900;}
+
+        #mensaje-medalla {
+            font-size: 1.5rem;
+            color: var(--color-progreso);
+            margin-bottom: 25px;
+            font-weight: 700;
+        }
+         #mensaje-medalla .medalla-icono {
+             font-size: 1.5em;
+             vertical-align: -0.1em;
+             margin-left: 5px;
+        }
+
+        .btn-recargar {
+            margin-top: 25px;
+            padding: 16px 32px;
+            border-radius: 25px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 6px #00695c;
+            background: linear-gradient(135deg, var(--color-boton-jugar), #4db6ac);
+            border: none;
+            width: 100%;
+        }
+        .btn-recargar:hover { transform: translateY(-3px); box-shadow: 0 8px #00695c; }
+        /* FIN ESTILOS INTERFAZ FINAL */
+
+
+        /* Animaciones */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes tada { 0% { transform: scale(1); } 10%, 20% { transform: scale(0.9) rotate(-3deg); } 30%, 50%, 70%, 90% { transform: scale(1.1) rotate(3deg); } 40%, 60%, 80% { transform: scale(1.1) rotate(-3deg); } 100% { transform: scale(1) rotate(0); } }
+        @keyframes sacudir { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-5px); } }
+
+        /* Media Queries */
+        @media (max-width: 600px) {
+            .contenedor { padding: 20px; border-radius: 30px; }
+            h1 { font-size: 2rem; margin-bottom: 20px; }
+            .medallas-contenedor { font-size: 1.8rem; }
+            #progreso { font-size: 1.4rem; }
+            #problemDisplay { font-size: 1.2rem; min-height: 120px; padding: 15px; }
+            #userAnswer { font-size: 2rem; height: 60px; }
+            #checkButton, .btn-recargar { font-size: 1.3rem; padding: 14px 28px; }
+            #feedbackMessage { font-size: 1.4rem; }
+            #scoreDisplay { font-size: 2.5rem; }
+             #final-title { font-size: 1.8rem; }
+             #puntaje-final { font-size: 1.4rem; }
+             #mensaje-medalla { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="additionApp" class="contenedor">
+
+        <div id="inicio">
+            <h1>➕ Juego de Sumas Sencillas</h1>
+
+            <div class="medallas-contenedor">
+                <p>Último Intento:</p>
+                <span class="medalla" id="medalla-oro" title="Medalla de Oro (100% aciertos)">🏆</span>
+                <span class="medalla" id="medalla-plata" title="Medalla de Plata (80%+ aciertos)">🥈</span>
+                <span class="medalla" id="medalla-bronce" title="Medalla de Bronce (60%+ aciertos)">🥉</span>
+            </div>
+             <small id="cargando-medallas" style="color: #6a1b9a; display: block; margin-top: 10px;">Cargando medallas...</small>
+
+
+            <p style="font-size: 1.2rem; color: var(--color-texto); margin: 20px 0;">
+                ¡Resuelve 10 problemas de sumas para ganar medallas!
+            </p>
+
+            <button id="btn-iniciar" class="btn-recargar" onclick="iniciarJuego()">
+                🚀 ¡Comenzar a Jugar!
+            </button>
+        </div>
+        <div id="juego" style="display: none;">
+
+            <div id="juego-activo">
+                <p id="progreso">Cargando...</p>
+
+                <div class="score-box">
+                    <span style="font-size: 1.2rem; color: var(--color-exito);">Aciertos:</span>
+                    <span id="scoreDisplay">0</span>
+                </div>
+
+                <div id="problemDisplay" role="alert" aria-live="assertive">
+                    Cargando problema...
+                </div>
+
+                <div class="flex flex-col space-y-4">
+                    <label for="userAnswer" style="font-weight: bold; color: var(--color-texto);">Tu Respuesta (solo el número):</label>
+                    <input
+                        type="number"
+                        id="userAnswer"
+                        placeholder="Total aquí"
+                        inputmode="numeric"
+                    >
+                </div>
+
+                <button
+                    id="checkButton"
+                    onclick="checkAnswer()"
+                >
+                    ✔️ ¡Comprobar Solución!
+                </button>
+
+                <p id="feedbackMessage"></p>
+            </div>
+
+            <div id="juego-completo">
+                <h2 id="final-title">¡Terminaste! 🎉</h2>
+                <p id="puntaje-final">Aciertos: <span class="aciertos">0</span>, Errores: <span class="errores">0</span></p>
+                <p id="mensaje-medalla"></p>
+                <button class="btn-recargar" onclick="volverAlInicio()">🏠 Volver al Inicio</button>
+            </div>
+        </div>
+        </div>
+
+    <script>
+        // INICIO: LÓGICA DE MEDALLAS
+        const LOCAL_STORAGE_KEY_BEST = 'medallasJuegoSumasSimples_Mejor'; // Clave para la mejor medalla
+        const LOCAL_STORAGE_KEY_LAST = 'medallasJuegoSumasSimples_Ultima'; // NUEVA CLAVE para el último intento
+        const NIVEL_JUEGO = 'sumas_simples'; // Nivel único para este juego
+        let medallasGuardadasMejor = {}; // Caché para la mejor
+        // FIN: LÓGICA DE MEDALLAS
+
+
+        // Variables globales del juego
+        let num1 = 0;
+        let num2 = 0;
+        let correctAnswer = 0;
+
+        // Variables de estado del juego
+        const TOTAL_PROBLEMAS = 10;
+        let indiceActual = 0;
+        let aciertos = 0;
+        let errores = 0;
+        let isChecking = false;
+
+        const maxNumber = 20;
+        const minNumber = 1;
+
+        const problems = [
+            (n1, n2) => `Tienes **${n1}** manzanas 🍎 y te dan **${n2}** más. ¿Cuántas tienes ahora?`,
+            (n1, n2) => `Hay **${n1}** carritos 🚗 en una caja y **${n2}** carritos en otra. ¿Cuántos hay en total?`,
+            (n1, n2) => `En la granja hay **${n1}** patos 🦆 y **${n2}** gallinas 🐔. ¿Cuántos animales son en total?`,
+            (n1, n2) => `Mamá horneó **${n1}** galletas 🍪 y papá horneó **${n2}** galletas. ¿Cuántas galletas hay en total?`,
+            (n1, n2) => `Viste **${n1}** pájaros 🐦 en un árbol y **${n2}** en el suelo. ¿Cuántos pájaros viste en total?`,
+            (n1, n2) => `Hay **${n1}** pelotas rojas 🔴 y **${n2}** pelotas azules 🔵. ¿Cuántas pelotas hay en total?`,
+            (n1, n2) => `Ana tiene **${n1}** lápices ✏️ y su amigo le da **${n2}** más. ¿Cuántos lápices tiene Ana?`,
+            (n1, n2) => `Un gato durmió **${n1}** horas 😴 y luego durmió **${n2}** horas más. ¿Cuántas horas durmió en total?`
+        ];
+
+        // Referencias a elementos del DOM
+        const problemDisplay = document.getElementById('problemDisplay');
+        const userAnswerInput = document.getElementById('userAnswer');
+        const checkButton = document.getElementById('checkButton');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const feedbackMessage = document.getElementById('feedbackMessage');
+        const progresoEl = document.getElementById('progreso');
+        const juegoActivoEl = document.getElementById('juego-activo');
+        const juegoCompletoEl = document.getElementById('juego-completo');
+        const puntajeFinalEl = document.getElementById('puntaje-final');
+        const mensajeMedallaEl = document.getElementById('mensaje-medalla');
+        const finalTitleEl = document.getElementById('final-title');
+        const inicioEl = document.getElementById('inicio');
+        const juegoEl = document.getElementById('juego');
+        const cargandoEl = document.getElementById("cargando-medallas");
+
+
+        // Oculta el inicio, muestra el juego y genera el primer problema.
+
+        window.iniciarJuego = function() {
+            indiceActual = 0; // Resetear índice
+            aciertos = 0; // Resetear aciertos
+            errores = 0; // Resetear errores
+            isChecking = false; // Resetear flag
+
+            inicioEl.style.display = 'none';
+            juegoCompletoEl.style.display = 'none';
+            juegoActivoEl.style.display = 'block';
+            juegoEl.style.display = 'block';
+
+            generateProblem();
+        }
+
+        // Genera un nuevo problema y actualiza la UI.
+        function generateProblem() {
+            num1 = Math.floor(Math.random() * (maxNumber - minNumber + 1)) + minNumber;
+            num2 = Math.floor(Math.random() * (maxNumber - minNumber + 1)) + minNumber;
+            correctAnswer = num1 + num2;
+
+            const problemIndex = Math.floor(Math.random() * problems.length);
+            const problemTemplate = problems[problemIndex];
+
+            problemDisplay.innerHTML = problemTemplate(num1, num2).replace(/\*\*/g, '<b>').replace(/\*\*/g, '</b>');
+
+            userAnswerInput.value = '';
+            feedbackMessage.textContent = '';
+            feedbackMessage.className = '';
+
+            checkButton.disabled = false;
+            userAnswerInput.focus();
+
+            progresoEl.textContent = `⭐ Problema ${indiceActual + 1} de ${TOTAL_PROBLEMAS}`;
+            scoreDisplay.textContent = aciertos;
+        }
+
+        //Comprueba la respuesta del usuario.
+        window.checkAnswer = function() {
+             if (isChecking) return;
+             isChecking = true;
+            checkButton.disabled = true;
+
+            const userAnswer = parseInt(userAnswerInput.value, 10);
+            const formattedAnswer = correctAnswer.toLocaleString();
+
+            if (isNaN(userAnswer)) {
+                feedbackMessage.textContent = "¡Por favor, ingresa solo el número de la respuesta!";
+                feedbackMessage.className = 'incorrecta';
+                isChecking = false;
+                checkButton.disabled = false;
+                return;
+            }
+
+            if (userAnswer === correctAnswer) {
+                aciertos++;
+                scoreDisplay.textContent = aciertos;
+                feedbackMessage.textContent = `¡Correcto! ✅ ${num1} + ${num2} = ${correctAnswer}.`;
+                feedbackMessage.className = 'correcta';
+            } else {
+                errores++;
+                feedbackMessage.textContent = `❌ Incorrecto. La respuesta era ${correctAnswer}.`;
+                feedbackMessage.className = 'incorrecta';
+            }
+
+            indiceActual++;
+
+            setTimeout(() => {
+                isChecking = false;
+                if (indiceActual < TOTAL_PROBLEMAS) {
+                    generateProblem();
+                } else {
+                    finalizarJuego();
+                }
+            }, 1800);
+        }
+
+        // Muestra la pantalla final y calcula medallas.
+        function finalizarJuego() {
+            juegoActivoEl.style.display = 'none';
+            juegoCompletoEl.style.display = 'block';
+
+            // Mostrar Aciertos y Errores
+            puntajeFinalEl.innerHTML = `Resultado: <span class="aciertos">${aciertos} Aciertos</span> / <span class="errores">${errores} Errores</span>`;
+
+            // Calcular medalla de ESTA RONDA
+            const medallaGanadaEstaRonda = calcularMedallaRondaActual(aciertos, TOTAL_PROBLEMAS);
+
+            // Guardar la medalla de esta ronda en localStorage (para "Último Intento")
+            guardarUltimaMedalla(medallaGanadaEstaRonda, NIVEL_JUEGO);
+
+            // Guardar si es la MEJOR medalla histórica
+            guardarMejorMedallaHistorica(aciertos, TOTAL_PROBLEMAS, NIVEL_JUEGO);
+
+
+            let iconoMedallaHTML = "";
+
+            // Mensaje basado en la medalla de ESTA RONDA
+            if (medallaGanadaEstaRonda) {
+                 iconoMedallaHTML = `<span class="medalla-icono">${medallaGanadaEstaRonda === 'oro' ? '🏆' : medallaGanadaEstaRonda === 'plata' ? '🥈' : '🥉'}</span>`;
+                 mensajeMedallaEl.innerHTML = `¡Ganaste la Medalla de ${medallaGanadaEstaRonda.charAt(0).toUpperCase() + medallaGanadaEstaRonda.slice(1)}! ${iconoMedallaHTML}`;
+                 if(medallaGanadaEstaRonda === 'oro') finalTitleEl.textContent = "¡Excelente! ✨";
+                 else if(medallaGanadaEstaRonda === 'plata') finalTitleEl.textContent = "¡Muy Bien! 👍";
+                 else finalTitleEl.textContent = "¡Bien Hecho! 😊";
+
+             } else {
+                 // Si no ganó medalla
+                 finalTitleEl.textContent = "¡Terminaste! 🎉";
+                 mensajeMedallaEl.innerHTML = `¡Ánimo! Logra ${Math.ceil(TOTAL_PROBLEMAS * 0.6)} aciertos para Bronce 🥉.`;
+             }
+
+             cargarTodasLasMedallas();
+        }
+
+
+        // INICIO: FUNCIONES DE MEDALLAS
+
+        // Calcula qué medalla corresponde a un puntaje
+        function calcularMedallaRondaActual(aciertos, total) {
+            const porcentaje = (aciertos / total) * 100;
+            if (porcentaje === 100) return "oro";
+            if (porcentaje >= 80) return "plata";
+            if (porcentaje >= 60) return "bronce";
+            return null; // No ganó medalla
+        }
+
+        // Guarda la medalla (o null) del último intento en localStorage.
+        function guardarUltimaMedalla(tipoMedalla, nivel) {
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY_LAST + '_' + nivel, tipoMedalla || ''); // Guarda string vacío si es null
+            } catch (error) {
+                console.error("Error al guardar la última medalla:", error);
+            }
+        }
+
+        // Guarda la medalla en localStorage SOLO SI es mejor que la histórica guardada.
+        function guardarMejorMedallaHistorica(aciertos, total, nivel) {
+            const tipoMedallaNueva = calcularMedallaRondaActual(aciertos, total);
+
+            if (tipoMedallaNueva) { // Si ganó al menos bronce esta ronda
+                const ordenMedallas = { "bronce": 1, "plata": 2, "oro": 3 };
+                const medallasMejoresActuales = obtenerMedallasDeJuego(LOCAL_STORAGE_KEY_BEST);
+                const medallaExistente = medallasMejoresActuales[nivel];
+                const nivelExistenteNum = medallaExistente ? ordenMedallas[medallaExistente] : 0;
+                const nivelNuevoNum = ordenMedallas[tipoMedallaNueva];
+
+                if (nivelNuevoNum > nivelExistenteNum) { // Si la nueva es MEJOR
+                    medallasMejoresActuales[nivel] = tipoMedallaNueva; // Actualizar objeto
+                    try {
+                        localStorage.setItem(LOCAL_STORAGE_KEY_BEST, JSON.stringify(medallasMejoresActuales));
+                        medallasGuardadasMejor = medallasMejoresActuales; // Actualizar caché
+                    } catch (error) {
+                        console.error("Error al guardar la mejor medalla:", error);
+                    }
+                }
+            }
+        }
+
+        // Función auxiliar para obtener medallas de localStorage (para la mejor medalla)
+        function obtenerMedallasDeJuego(storageKey) {
+             try { return JSON.parse(localStorage.getItem(storageKey) || '{}'); }
+             catch (e) { console.error("Error parsing medals:", e); return {}; }
+        }
+
+        // Carga la ÚLTIMA medalla de localStorage y actualiza la UI
+        function cargarTodasLasMedallas() {
+            const medallaOroEl = document.getElementById("medalla-oro");
+            const medallaPlataEl = document.getElementById("medalla-plata");
+            const medallaBronceEl = document.getElementById("medalla-bronce");
+
+            medallaOroEl.classList.remove("ganada");
+            medallaPlataEl.classList.remove("ganada");
+            medallaBronceEl.classList.remove("ganada");
+
+            let ultimaMedalla = null;
+            try {
+                ultimaMedalla = localStorage.getItem(LOCAL_STORAGE_KEY_LAST + '_' + NIVEL_JUEGO);
+            } catch (error) {
+                console.error("Error al cargar la última medalla:", error);
+            }
+
+            // Actualizar la UI del "Último Intento"
+            if (ultimaMedalla === "oro") medallaOroEl.classList.add("ganada");
+            else if (ultimaMedalla === "plata") medallaPlataEl.classList.add("ganada");
+            else if (ultimaMedalla === "bronce") medallaBronceEl.classList.add("ganada");
+            // Si es null o vacío, ninguna se enciende
+
+            if(cargandoEl) cargandoEl.style.display = 'none';
+        }
+        // FIN: FUNCIONES DE MEDALLAS
+
+        // Función Volver al Inicio
+        function volverAlInicio() {
+            location.reload();
+        }
+
+        // Evento para comprobar la respuesta al presionar 'Enter'
+        userAnswerInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !checkButton.disabled) {
+                e.preventDefault();
+                checkAnswer();
+            }
+        });
+
+        // Inicializa la aplicación
+        window.onload = () => {
+             cargarTodasLasMedallas();
+             // Ocultar el 'cargando' (aunque ya lo hace cargarTodasLasMedallas)
+             if(cargandoEl) cargandoEl.style.display = 'none';
+         };
+
+    </script>
+</body>
+</html>

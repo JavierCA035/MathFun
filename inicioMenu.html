@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juegos Educativos para Niños</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;700&family=Bangers&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-start: #76DBFF;      
+            --bg-end: #A576FF;        
+            --container-bg: rgba(255, 255, 255, 0.25);
+            --container-border: rgba(255, 255, 255, 0.4); 
+            --card-bg: rgba(255, 255, 255, 0.5);      
+            --card-border: #FFD700;    
+            --card-text-bg: #FF7043;
+            --card-text: #FFFFFF;
+            --main-shadow: rgba(40, 40, 90, 0.15); 
+            --hover-glow: #FFD700;     
+            --particle-color: #FFFFFF;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--bg-start), var(--bg-end));
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden; 
+        }
+
+        .magic-particles {
+            position: fixed; 
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            background: var(--particle-color);
+            opacity: 0.7;
+            border-radius: 50%;
+            animation: floatParticle 20s infinite ease-in-out;
+            box-shadow: 0 0 10px var(--particle-color), 0 0 4px #fff;
+        }
+
+        .p1 { width: 15px; height: 15px; top: 10%; left: 15%; animation-delay: 1s; animation-duration: 18s;}
+        .p2 { width: 10px; height: 10px; top: 40%; right: 10%; animation-delay: 3s; animation-duration: 22s;}
+        .p3 { width: 20px; height: 20px; bottom: 20%; left: 30%; animation-delay: 5s; animation-duration: 15s;}
+        .p4 { width: 12px; height: 12px; top: 60%; left: 50%; animation-delay: 7s; animation-duration: 25s;}
+        .p5 { width: 18px; height: 18px; bottom: 10%; right: 40%; animation-delay: 9s; animation-duration: 19s;}
+        .p6 { width: 8px; height: 8px; top: 20%; right: 30%; animation-delay: 2s; animation-duration: 23s;}
+        .p7 { width: 14px; height: 14px; bottom: 30%; left: 10%; animation-delay: 4s; animation-duration: 20s;}
+        .p8 { width: 10px; height: 10px; top: 50%; right: 60%; animation-delay: 6s; animation-duration: 21s;}
+
+        .container {
+            background: var(--container-bg); 
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px); 
+            border: 2px solid var(--container-border);
+            padding: 50px 70px; 
+            border-radius: 25px;
+            box-shadow: 0 10px 30px var(--main-shadow);
+            max-width: 1400px;
+            width: 100%;
+            position: relative;
+            z-index: 2;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        header {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 50px;
+            text-align: center;
+            animation: bounceIn 1s forwards cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .logo {
+            max-width: 250px;
+            height: auto;
+            border-radius: 10px;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+        }
+        
+        .contenedor-juegos {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            width: 100%;
+        }
+
+        .juego-icono {
+            background: var(--card-bg);
+            border: 3px solid var(--card-border); 
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 6px 15px var(--main-shadow);
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: popIn 0.5s ease-out forwards;
+        }
+        
+        .juego-icono:nth-child(1) { animation-delay: 0.2s; }
+        .juego-icono:nth-child(2) { animation-delay: 0.3s; }
+        .juego-icono:nth-child(3) { animation-delay: 0.4s; }
+        .juego-icono:nth-child(4) { animation-delay: 0.5s; }
+        .juego-icono:nth-child(5) { animation-delay: 0.6s; }
+        .juego-icono:nth-child(6) { animation-delay: 0.7s; }
+
+        .juego-icono:hover {
+            transform: scale(1.05) rotate(1deg);
+            box-shadow: 0 0 25px var(--hover-glow), 0 10px 20px var(--main-shadow);
+        }
+
+        .juego-icono img {
+            width: 100%;
+            max-width: 200px;
+            height: auto;
+            border-radius: 10px;
+            transition: transform 0.2s ease;
+            aspect-ratio: 1 / 1; 
+            object-fit: cover;
+        }
+        
+        .juego-nombre {
+            position: absolute;
+            bottom: 0;
+            left: 0; 
+            right: 0; 
+            width: 100%;
+            background: var(--card-text-bg);
+            color: var(--card-text);
+            font-family: 'Bangers', cursive;
+            font-size: clamp(1.5rem, 3.5vw, 2.1rem); 
+            font-weight: 400; 
+            letter-spacing: 1.5px; 
+            padding: 15px 12px;
+            border-radius: 0 0 15px 15px;
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.2); 
+            text-transform: uppercase;
+        }
+        
+        @media (max-width: 1024px) {
+            .container {
+                padding: 40px 50px;
+                max-width: 900px;
+            }
+            .contenedor-juegos {
+                grid-template-columns: repeat(2, 1fr); 
+                gap: 30px;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            body { padding: 10px; }
+            .container {
+                padding: 20px 20px;
+                border: 1px solid var(--container-border);
+            }
+            header { margin-bottom: 30px; }
+            .logo { max-width: 200px; }
+            .contenedor-juegos {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            .juego-icono { padding: 10px; }
+            .juego-nombre { font-size: clamp(1.5rem, 6vw, 2rem); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes bounceIn {
+            0% { transform: translateY(-50px) scale(0.5); opacity: 0; }
+            80% { transform: translateY(10px) scale(1.1); opacity: 1; }
+            100% { transform: translateY(0) scale(1); }
+        }
+        @keyframes floatParticle {
+            0%, 100% { transform: translateY(0) translateX(0) scale(1); opacity: 0.7; }
+            50% { transform: translateY(-50px) translateX(30px) scale(1.2); opacity: 0.3; }
+        }
+        @keyframes popIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* MEJORA: Animación de Selección (Pop-Up y Salida) */
+        .juego-icono.selected {
+            z-index: 10;
+            animation: selectPopAndLeave 0.6s ease-out forwards;
+        }
+
+        @keyframes selectPopAndLeave {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.2) rotate(-5deg);
+                opacity: 1;
+                box-shadow: 0 0 40px var(--hover-glow), 0 15px 30px rgba(0,0,0,0.4);
+            }
+            100% {
+                transform: scale(0) rotate(20deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="magic-particles">
+    <div class="particle p1"></div>
+    <div class="particle p2"></div>
+    <div class="particle p3"></div>
+    <div class="particle p4"></div>
+    <div class="particle p5"></div>
+    <div class="particle p6"></div>
+    <div class="particle p7"></div>
+    <div class="particle p8"></div>
+</div>
+
+<div class="container">
+    <header>
+        <img src="Imagenes/logo1.png" alt="Logo de Juegos Educativos" class="logo">
+    </header>
+
+    <div class="contenedor-juegos">
+        <div class="juego-icono" data-href="MenuDificultadNumeros.html">
+            <img src="Imagenes/numeros.jpg" alt="Juegos de números">
+            <div class="juego-nombre">Juegos de números</div>
+        </div>
+        <div class="juego-icono" data-href="MenuDificultadFiguras.html">
+            <img src="Imagenes/figuras.jpg" alt="Figuras geométricas">
+            <div class="juego-nombre">Figuras geométricas</div>
+        </div>
+        <div class="juego-icono" data-href="MenuDificultadSumas.html">
+            <img src="Imagenes/suma.jpg" alt="Juegos de sumas">
+            <div class="juego-nombre">Juegos de sumas</div>
+        </div>
+        <div class="juego-icono" data-href="MenuDificultadRestas.html">
+            <img src="Imagenes/resta.jpg" alt="Juegos de restas">
+            <div class="juego-nombre">Juegos de restas</div>
+        </div>
+        <div class="juego-icono" data-href="MenuDificultadMultiplicaciones.html">
+            <img src="Imagenes/multiplicacion.jpg" alt="Juegos de multiplicar">
+            <div class="juego-nombre">Juegos de multiplicar</div>
+        </div>
+        <div class="juego-icono" data-href="MenuDificultadDivisiones.html">
+            <img src="Imagenes/division.jpg" alt="Juegos de divisiones">
+            <div class="juego-nombre">Juegos de divisiones</div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const juegos = document.querySelectorAll('.juego-icono');
+    juegos.forEach(juego => {
+        juego.addEventListener('click', function() {
+            const urlDestino = this.dataset.href;
+            this.classList.add('selected');
+            
+            // Ajustado para 0.6s de animación
+            setTimeout(() => {
+                window.location.href = urlDestino;
+            }, 600); 
+        });
+    });
+});
+</script>
+
+</body>
+</html>

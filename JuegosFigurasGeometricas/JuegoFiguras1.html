@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Juego de Figuras Geométricas (Último Intento)</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;700&display=swap');
+
+        :root {
+            --color-principal: #6a1b9a;
+            --color-secundario: #9c27b0;
+            --color-fondo: #f3e5f5;
+            --color-texto: #4a148c;
+            --color-exito: #43a047;
+            --color-error: #e53935;
+            --color-progreso: #6a1b9a;
+            --color-oro: #ffd700;
+            --color-plata: #c0c0c0;
+            --color-bronce: #cd7f32;
+            --color-boton-jugar: #ffb74d;
+        }
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: var(--color-fondo);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .contenedor {
+            background: #fff;
+            padding: 40px;
+            border-radius: 25px;
+            border: 5px solid var(--color-principal);
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+            animation: fadeIn 1s ease-in-out;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: var(--color-principal);
+            font-size: clamp(2rem, 6vw, 2.5rem);
+            margin-bottom: 10px;
+            margin-top: 0;
+        }
+
+        #pantalla-inicio, #pantalla-juego, #pantalla-final {
+            transition: opacity 0.5s ease-in-out;
+            padding-top: 20px;
+        }
+
+        #pantalla-inicio p {
+            font-size: 1.2rem;
+            color: var(--color-texto);
+            margin-bottom: 30px;
+        }
+        .boton-jugar-inicio {
+            background-color: var(--color-boton-jugar);
+            box-shadow: 0 4px #e6912d;
+            animation: bounceIn 1s;
+        }
+        .boton-jugar-inicio:hover {
+            background-color: #ffbe66;
+        }
+        .boton-jugar-inicio:active {
+            box-shadow: 0 2px #e6912d;
+        }
+
+
+        /* ESTILOS MEDALLAS */
+        .medallas-contenedor {
+            display: flex; justify-content: center; align-items: center; gap: 8px;
+            margin-bottom: 20px;
+            font-size: 1.8rem; flex-wrap: wrap;
+        }
+        .medallas-contenedor p { font-size: 1rem; color: var(--color-texto); margin: 0 5px 0 0; font-weight: 700;}
+        .medalla { filter: grayscale(100%); transition: filter 0.4s ease; cursor: default; font-size: 1.8rem; }
+        .medalla.ganada { filter: grayscale(0%); animation: tada 1s; }
+
+
+        /* ESTILOS PANTALLA JUEGO */
+        #figura-display {
+            width: 150px;
+            height: 150px;
+            margin: 25px auto;
+            border: 3px solid var(--color-texto);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: zoomIn 0.5s ease-out;
+        }
+
+        /* Figuras geométricas */
+        .circulo { width: 120px; height: 120px; background-color: #ffca28; border-radius: 50%; }
+        .cuadrado { width: 120px; height: 120px; background-color: #42a5f5; }
+        .triangulo { width: 0; height: 0; border-left: 60px solid transparent; border-right: 60px solid transparent; border-bottom: 120px solid #ef5350; }
+        .rectangulo { width: 150px; height: 90px; background-color: #66bb6a; }
+        .rombo { width: 120px; height: 120px; background-color: #ff8a65; transform: rotate(45deg); }
+        .ovalo { width: 120px; height: 90px; background-color: #ab47bc; border-radius: 50%; }
+        .hexagono {
+            width: 120px; height: 104px; background: #8e24aa;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+        }
+        .trapecio {
+            width: 120px; height: 0; border-bottom: 80px solid #26a69a;
+            border-left: 30px solid transparent; border-right: 30px solid transparent;
+        }
+
+        #pregunta-texto {
+            font-size: 1.8rem;
+            color: var(--color-texto);
+            margin-top: 0;
+        }
+
+        #botones-respuesta {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .boton-opcion {
+            background-color: var(--color-secundario);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s, transform 0.2s;
+            box-shadow: 0 4px #7b1fa2;
+        }
+        .boton-opcion:hover { background-color: #ab47bc; transform: translateY(-2px); }
+        .boton-opcion:active { transform: translateY(1px); box-shadow: 0 2px #7b1fa2;}
+        .boton-opcion.correcta { background-color: var(--color-exito); box-shadow: 0 4px #2e7d32; animation: tada 1s; }
+        .boton-opcion.incorrecta { background-color: var(--color-error); box-shadow: 0 4px #c62828; animation: shake 0.5s; }
+
+        #retroalimentacion {
+            margin-top: 25px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            min-height: 1.5em;
+        }
+
+        #barra-progreso-contenedor {
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            height: 20px;
+            margin: 20px auto;
+            width: 80%;
+            border: 1px solid #bdbdbd;
+        }
+
+        #barra-progreso {
+            background: var(--color-exito);
+            border-radius: 10px;
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease-in-out;
+        }
+
+        /* --- ESTILOS PANTALLA FINAL --- */
+        #pantalla-final {
+            background-color: #f3e5f5;
+            padding: 20px;
+            border-radius: 15px;
+            border: 3px dashed var(--color-principal);
+        }
+        #final-title {
+            font-size: 2rem;
+            color: var(--color-principal);
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+        #puntaje-final {
+            font-size: 1.6rem;
+            color: var(--color-texto);
+            margin: 20px 0 15px 0;
+            font-weight: bold;
+        }
+        .aciertos { color: var(--color-exito); font-weight: 900;}
+        .errores { color: var(--color-error); font-weight: 900;}
+        #mensaje-medalla {
+            font-size: 1.4rem;
+            color: var(--color-progreso);
+            margin-bottom: 25px;
+            font-weight: 700;
+        }
+        #mensaje-medalla .medalla-icono {
+            font-size: 1.5em; 
+            vertical-align: -0.1em;
+            margin-left: 5px;
+        }
+
+        /* Animaciones */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes zoomIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes tada { 0% { transform: scale(1); } 10%, 20% { transform: scale(0.9) rotate(-3deg); } 30%, 50%, 70%, 90% { transform: scale(1.1) rotate(3deg); } 40%, 60%, 80% { transform: scale(1.1) rotate(-3deg); } 100% { transform: scale(1) rotate(0); } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-5px); } }
+        @keyframes bounceIn { 0%{transform:scale(.3);opacity:0}50%{transform:scale(1.05);opacity:1}70%{transform:scale(.9)}100%{transform:scale(1)} }
+
+        /* Media Queries */
+        @media (max-width: 600px) {
+            .contenedor { padding: 25px; }
+            h1 { font-size: 2.2rem; }
+            .medallas-contenedor { font-size: 1.8rem; }
+            #pregunta-texto { font-size: 1.5rem; }
+            .boton-opcion { font-size: 1rem; padding: 12px 20px;}
+            #retroalimentacion { font-size: 1.3rem; }
+            #final-title { font-size: 1.8rem; }
+            #puntaje-final { font-size: 1.4rem; }
+            #mensaje-medalla { font-size: 1.2rem; }
+        }
+        @media (max-width: 400px) {
+            .contenedor { padding: 15px; }
+            h1 { font-size: 1.8rem; }
+            .medallas-contenedor { font-size: 1.5rem; }
+            #figura-display { width: 120px; height: 120px; }
+            .circulo, .cuadrado, .rombo, .ovalo { width: 100px; height: 100px;}
+            .triangulo { border-left-width: 50px; border-right-width: 50px; border-bottom-width: 100px;}
+            .rectangulo { width: 120px; height: 70px;}
+            .hexagono { width: 100px; height: 87px;}
+            .trapecio { width: 100px; border-bottom-width: 70px;}
+            #botones-respuesta { gap: 10px; }
+            .boton-opcion { padding: 10px 15px; font-size: 0.9rem;}
+        }
+
+    </style>
+</head>
+<body>
+    <div class="contenedor">
+        <h1>¡Aprende las Figuras! ✨</h1>
+
+        <div class="medallas-contenedor">
+            <p>Última medalla:</p>
+            <span class="medalla" id="medalla-oro" title="Medalla de Oro (100% aciertos)">🏆</span>
+            <span class="medalla" id="medalla-plata" title="Medalla de Plata (80%+ aciertos)">🥈</span>
+            <span class="medalla" id="medalla-bronce" title="Medalla de Bronce (60%+ aciertos)">🥉</span>
+        </div>
+        <small id="cargando-medallas" style="color: #6a1b9a; display: block; margin-bottom: 15px;">Cargando medalla...</small>
+
+        <div id="pantalla-inicio" style="display: none;">
+            <p>
+                Pon a prueba tu conocimiento de Figuras Geométricas en una serie de 10 preguntas. 
+                Identifica correctamente las formas para ganar la mejor medalla posible. ¡Buena suerte!
+            </p>
+            <button class="boton-opcion boton-jugar-inicio" onclick="iniciarJuego()">
+                ▶️ ¡Comenzar Juego!
+            </button>
+        </div>
+        <div id="pantalla-juego" style="display: none;">
+            <div id="figura-display"></div>
+            <p id="pregunta-texto">¿Qué figura es esta?</p>
+            <div id="botones-respuesta"></div>
+            <p id="retroalimentacion"></p>
+            <div id="barra-progreso-contenedor">
+                <div id="barra-progreso"></div>
+            </div>
+        </div>
+
+        <div id="pantalla-final" style="display: none;">
+              <h2 id="final-title">¡Juego Completado!</h2>
+              <p id="puntaje-final">Aciertos: <span class="aciertos">0</span>, Errores: <span class="errores">0</span></p>
+            <p id="mensaje-medalla"></p>
+            <button class="boton-opcion boton-jugar-inicio" onclick="volverAlInicio()">🏠 Volver al Inicio</button>
+        </div>
+    </div>
+
+    <script>
+        // LÓGICA DE MEDALLAS
+        const LOCAL_STORAGE_KEY = 'medallasJuegoFiguras';
+        const NIVEL_JUEGO_ID = 'figuras_nivel1';
+        let medallasGuardadas = {};
+
+        const figuras = [
+            { nombre: "Círculo", clase: "circulo" },
+            { nombre: "Cuadrado", clase: "cuadrado" },
+            { nombre: "Triángulo", clase: "triangulo" },
+            { nombre: "Rectángulo", clase: "rectangulo" },
+            { nombre: "Rombo", clase: "rombo" },
+            { nombre: "Óvalo", clase: "ovalo" },
+            { nombre: "Hexágono", clase: "hexagono" },
+            { nombre: "Trapecio", clase: "trapecio" }
+        ];
+
+        let figurasMezcladas = [];
+        let errores = {};
+        let indiceActual = 0;
+        let aciertos = 0;
+        let errores_contador = 0;
+        const totalPreguntas = 10;
+        let isChecking = false;
+
+        const pantallaInicio = document.getElementById("pantalla-inicio");
+        const pantallaJuego = document.getElementById("pantalla-juego");
+        const pantallaFinal = document.getElementById("pantalla-final");
+        
+        const figuraDisplay = document.getElementById("figura-display");
+        const botonesRespuesta = document.getElementById("botones-respuesta");
+        const retroalimentacion = document.getElementById("retroalimentacion");
+        const barraProgreso = document.getElementById("barra-progreso");
+        const finalTitleEl = document.getElementById("final-title");
+        const puntajeFinalEl = document.getElementById("puntaje-final");
+        const mensajeMedallaEl = document.getElementById("mensaje-medalla");
+        const cargandoEl = document.getElementById("cargando-medallas");
+
+
+        function obtenerVariableCSS(variable) {
+            return getComputedStyle(document.documentElement).getPropertyValue(variable);
+        }
+
+        function mezclarArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        //  MANEJADORES DE PANTALLA
+        function mostrarPantallaInicio() {
+            // Esconde juego y final, muestra inicio
+            pantallaJuego.style.display = "none";
+            pantallaFinal.style.display = "none";
+            pantallaInicio.style.display = "block";
+            cargarTodasLasMedallas();
+        }
+
+        function iniciarJuego() {
+            pantallaInicio.style.display = "none";
+            pantallaJuego.style.display = "block";
+
+            aciertos = 0;
+            errores_contador = 0;
+            indiceActual = 0;
+            errores = {};
+            isChecking = false;
+            
+            // Prepara las 8 figuras base
+            const figurasBase = mezclarArray([...figuras]);
+            figurasMezcladas = figurasBase.slice(0, 8);
+
+            const figurasRestantes = [];
+            while(figurasMezcladas.length + figurasRestantes.length < totalPreguntas) {
+                // Aquí se usa una copia aleatoria para rellenar, la lógica de falladas se aplica después de la 8va pregunta
+                figurasRestantes.push(figuras[Math.floor(Math.random() * figuras.length)]);
+            }
+            figurasMezcladas = figurasMezcladas.concat(figurasRestantes);
+            figurasMezcladas = mezclarArray(figurasMezcladas); // Mezclar todo de nuevo
+
+            cargarPregunta();
+        }
+
+        function cargarPregunta() {
+            if (isChecking) return;
+            
+            // Comprobar si se completó el total de 10 preguntas
+            if (indiceActual >= totalPreguntas) {
+                finalizarJuego();
+                return;
+            }
+
+            // Lógica para agregar figuras más falladas entre la pregunta 8 y 9
+            if (indiceActual === 8) {
+                agregarFigurasDificiles(); 
+            }
+
+
+            botonesRespuesta.innerHTML = "";
+            retroalimentacion.textContent = "";
+            figuraDisplay.style.animation = 'none';
+            void figuraDisplay.offsetWidth; 
+            figuraDisplay.style.animation = 'zoomIn 0.5s ease-out';
+
+
+            const figuraActual = figurasMezcladas[indiceActual];
+            if (!figuraActual) {
+                console.error("Error: No se encontró figura actual. Finalizando juego.");
+                finalizarJuego();
+                return;
+            }
+
+            figuraDisplay.innerHTML = "";
+            const figuraDiv = document.createElement("div");
+            figuraDiv.className = figuraActual.clase;
+            figuraDisplay.appendChild(figuraDiv);
+
+            let opciones = [figuraActual.nombre];
+            const otrasFiguras = figuras.filter(f => f.nombre !== figuraActual.nombre);
+            let opcionesIncorrectas = [];
+            while (opcionesIncorrectas.length < 2) {
+                const randomFigura = otrasFiguras[Math.floor(Math.random() * otrasFiguras.length)];
+                if (!opcionesIncorrectas.includes(randomFigura.nombre)) {
+                    opcionesIncorrectas.push(randomFigura.nombre);
+                }
+            }
+            opciones = opciones.concat(opcionesIncorrectas);
+            opciones = mezclarArray(opciones);
+
+            opciones.forEach(opcion => {
+                const boton = document.createElement("button");
+                boton.textContent = opcion;
+                boton.className = "boton-opcion";
+                boton.onclick = () => comprobarRespuesta(boton, opcion, figuraActual.nombre);
+                botonesRespuesta.appendChild(boton);
+            });
+
+            actualizarProgreso();
+        }
+
+        function comprobarRespuesta(boton, respuestaUsuario, respuestaCorrecta) {
+            if (isChecking) return;
+            isChecking = true;
+
+            const botones = botonesRespuesta.querySelectorAll("button");
+            botones.forEach(b => b.disabled = true);
+
+            if (respuestaUsuario === respuestaCorrecta) {
+                retroalimentacion.textContent = "¡Correcto! 🎉";
+                retroalimentacion.style.color = obtenerVariableCSS("--color-exito");
+                boton.classList.add("correcta");
+                aciertos++;
+            } else {
+                retroalimentacion.textContent = `Incorrecto... ¡Era el ${respuestaCorrecta}! 😔`;
+                retroalimentacion.style.color = obtenerVariableCSS("--color-error");
+                boton.classList.add("incorrecta");
+                errores_contador++;
+
+                const botonCorrecto = Array.from(botones).find(b => b.textContent === respuestaCorrecta);
+                if (botonCorrecto) botonCorrecto.classList.add("correcta");
+
+                if (errores[respuestaCorrecta]) {
+                    errores[respuestaCorrecta]++;
+                } else {
+                    errores[respuestaCorrecta] = 1;
+                }
+            }
+
+            indiceActual++;
+            setTimeout(() => {
+                isChecking = false;
+                cargarPregunta();
+            }, 2000);
+        }
+
+        function actualizarProgreso() {
+            const porcentaje = (indiceActual / totalPreguntas) * 100;
+            barraProgreso.style.width = `${porcentaje}%`;
+        }
+
+        function agregarFigurasDificiles() {
+            if (figurasMezcladas.length < totalPreguntas) {
+                const figurasFalladas = Object.entries(errores)
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, totalPreguntas - figurasMezcladas.length) // Tomamos solo las que faltan
+                    .map(([nombre]) => figuras.find(f => f.nombre === nombre));
+
+                figurasMezcladas = figurasMezcladas.concat(figurasFalladas);
+            }
+        }
+
+        function finalizarJuego() {
+            pantallaJuego.style.display = "none";
+            pantallaFinal.style.display = "block";
+
+            puntajeFinalEl.innerHTML = `Resultado: <span class="aciertos">${aciertos} Aciertos</span> / <span class="errores">${errores_contador} Errores</span>`;
+
+            const medallaGanadaEstaRonda = obtenerYActualizarMedalla(aciertos, totalPreguntas, NIVEL_JUEGO_ID);
+            let iconoMedallaHTML = "";
+
+            if (medallaGanadaEstaRonda) {
+                iconoMedallaHTML = `<span class="medalla-icono">${medallaGanadaEstaRonda === 'oro' ? '🏆' : medallaGanadaEstaRonda === 'plata' ? '🥈' : '🥉'}</span>`;
+                mensajeMedallaEl.innerHTML = `¡Tu medalla ahora es de ${medallaGanadaEstaRonda.charAt(0).toUpperCase() + medallaGanadaEstaRonda.slice(1)}! ${iconoMedallaHTML}`;
+                
+                if(medallaGanadaEstaRonda === 'oro') finalTitleEl.textContent = "¡Perfecto! ✨";
+                else if(medallaGanadaEstaRonda === 'plata') finalTitleEl.textContent = "¡Muy Bien! 👍";
+                else finalTitleEl.textContent = "¡Bien Hecho! 😊";
+            } else {
+                finalTitleEl.textContent = "¡Juego Completado! 🎉";
+                mensajeMedallaEl.innerHTML = `¡Ánimo! Logra ${Math.ceil(totalPreguntas * 0.6)} aciertos para Bronce 🥉.`;
+            }
+
+            cargarTodasLasMedallas(); // Actualizar medallas generales
+        }
+
+        function volverAlInicio() {
+            mostrarPantallaInicio(); 
+        }
+
+        // LÓGICA DE MEDALLAS
+
+        // Función para SIEMPRE guardar el resultado actual
+        function obtenerYActualizarMedalla(aciertos, total, nivelId) { 
+            const porcentaje = total > 0 ? (aciertos / total) * 100 : 0;
+            let tipoMedalla = null; // Medalla ganada en ESTA ronda
+
+            // Determinar la medalla de esta ronda
+            if (porcentaje === 100) tipoMedalla = "oro";
+            else if (porcentaje >= 80) tipoMedalla = "plata";
+            else if (porcentaje >= 60) tipoMedalla = "bronce";
+
+            const medallasActuales = obtenerMedallasDeJuego(LOCAL_STORAGE_KEY);
+
+            // Actualizar o eliminar la medalla para este nivel
+            if (tipoMedalla) {
+                medallasActuales[nivelId] = tipoMedalla; // Sobrescribe o añade
+            } else {
+                delete medallasActuales[nivelId]; // Elimina si no se ganó medalla
+            }
+
+            // Guardar el objeto actualizado en localStorage
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(medallasActuales));
+                medallasGuardadas = medallasActuales; // Actualizar caché global
+            } catch (error) {
+                console.error("Error al guardar medallas:", error);
+            }
+
+            return tipoMedalla; // Devuelve la medalla ganada ESTA RONDA (o null)
+        }
+
+        function obtenerMedallasDeJuego(storageKey) {
+             try { return JSON.parse(localStorage.getItem(storageKey) || '{}'); }
+             catch (e) { console.error("Error parsing medals:", e); return {}; }
+        }
+
+        // Esta función lee la medalla guardada (último intento)
+        function cargarTodasLasMedallas() {
+            medallasGuardadas = obtenerMedallasDeJuego(LOCAL_STORAGE_KEY);
+            const medallaOroEl = document.getElementById("medalla-oro");
+            const medallaPlataEl = document.getElementById("medalla-plata");
+            const medallaBronceEl = document.getElementById("medalla-bronce");
+            const ordenMedallas = { "bronce": 1, "plata": 2, "oro": 3 };
+            let mejorMedallaGeneralNum = 0;
+
+            // Lee la medalla guardada
+            const medalla = medallasGuardadas[NIVEL_JUEGO_ID];
+             if (medalla) {
+                 mejorMedallaGeneralNum = ordenMedallas[medalla] || 0;
+             }
+
+             if (medallaOroEl && medallaPlataEl && medallaBronceEl) {
+                 medallaOroEl.classList.remove("ganada"); medallaPlataEl.classList.remove("ganada"); medallaBronceEl.classList.remove("ganada");
+                 if (mejorMedallaGeneralNum === 3) medallaOroEl.classList.add("ganada");
+                 else if (mejorMedallaGeneralNum === 2) medallaPlataEl.classList.add("ganada");
+                 else if (mejorMedallaGeneralNum === 1) medallaBronceEl.classList.add("ganada");
+             }
+
+             if(cargandoEl) cargandoEl.style.display = 'none';
+        }
+
+        window.onload = () => {
+             mostrarPantallaInicio();
+         };
+    </script>
+</body>
+</html>
